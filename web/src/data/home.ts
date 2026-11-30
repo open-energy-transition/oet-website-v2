@@ -4,6 +4,7 @@ import type { Locale } from '../i18n/config'
 import { findAll, findGlobal, required, texts, type Doc } from '../lib/cms'
 import { altOf, image, optionalImage } from '../lib/media'
 import { logoFits, partnerMark, type PartnerMark } from '../lib/logoSize'
+import { pageMeta, type PageMeta } from './meta'
 import { partnerLink, partnerTag, projectPeriod } from './projects'
 import { routes } from './routes'
 
@@ -77,7 +78,7 @@ export interface Project {
 }
 
 export interface HomePage {
-  meta: { title: string; description: string }
+  meta: PageMeta
   hero: { actions: { primary: Link; secondary: Link }; slides: HeroSlide[] }
   intro: {
     tag: string
@@ -144,7 +145,7 @@ export const loadHomePage = async (locale: Locale): Promise<HomePage> => {
       .map((partner) => partnerLogo(partner, 'logoDesktop'))
 
   return {
-    meta: { title: page.meta.title, description: page.meta.description },
+    meta: pageMeta(page.meta, 'home page'),
     hero: {
       actions: {
         primary: { label: page.hero.primaryAction.label, href: page.hero.primaryAction.href },

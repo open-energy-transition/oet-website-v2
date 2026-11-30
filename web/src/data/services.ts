@@ -12,6 +12,7 @@ import {
   type GlobalDoc,
 } from '../lib/cms'
 import { altOf, icon, image, optionalImage } from '../lib/media'
+import { pageMeta, type PageMeta } from './meta'
 import { partnerTag, projectPeriod } from './projects'
 import { routes } from './routes'
 
@@ -89,7 +90,7 @@ export interface ServiceCard {
 export interface Service {
   slug: ServiceSlug
   name: string
-  meta: { title: string; description: string }
+  meta: PageMeta
   hero: {
     title: string | { desktop: string; mobile: string }
     lead: string
@@ -112,7 +113,7 @@ export interface ServiceShared {
 }
 
 export interface ServicesPage {
-  meta: { title: string; description: string }
+  meta: PageMeta
   hero: { title: string; links: Link[]; image: ResponsiveImage }
   intro: { id: string; tag: string; title: string; columns: string[] }
   approach: { tag: string; title: string }
@@ -196,7 +197,7 @@ const service = (doc: ServiceDoc, projects: ProjectDoc[]): Service => {
   return {
     slug: doc.slug,
     name: doc.name,
-    meta: { title: meta.title, description: meta.description },
+    meta: pageMeta(meta, what),
     hero: {
       title:
         hero.titleMobile === null || hero.titleMobile === undefined
@@ -286,7 +287,7 @@ export const loadServicesPage = async (locale: Locale): Promise<ServicesPage> =>
     serviceDocs(locale),
   ])
   return {
-    meta: { title: page.meta.title, description: page.meta.description },
+    meta: pageMeta(page.meta, 'services page'),
     hero: {
       title: page.hero.title,
       links: [{ label: page.hero.linkLabel, href: `#${introId}` }],

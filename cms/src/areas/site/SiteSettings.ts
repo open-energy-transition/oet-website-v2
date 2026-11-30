@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { globalRead } from '../../access'
-import { href, image, plainText, select, seo, text, textarea } from '../../fields'
+import { defaultSeo, href, image, plainText, select, text, textarea } from '../../fields'
 
 export const socialKinds = [
   'linkedin',
@@ -53,12 +53,12 @@ export const SiteSettings: GlobalConfig = {
           label: 'Search and sharing',
           description: 'Used by a page that has no title or description of its own.',
           fields: [
-            seo(),
+            defaultSeo(),
             image('shareImage', {
-              required: true,
-              label: 'Share image',
+              required: false,
+              label: 'Share image (not used)',
               description:
-                'Picture shown when a page without its own picture is shared on social media or in chat apps. It is cropped to 1200 × 630.',
+                'Not needed: the website does not use this picture, and it is not a default for pages without a share image. To give a link a picture, use Share image on that page; for the home page, in Home page > Search and sharing.',
             }),
           ],
         },

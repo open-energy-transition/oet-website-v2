@@ -5,6 +5,7 @@ import { findAll, findGlobal, required, texts, type Doc } from '../lib/cms'
 import { facet } from '../lib/listing'
 import { icon, image, optionalImage } from '../lib/media'
 import { logoFits, partnerMark, type PartnerMark } from '../lib/logoSize'
+import { pageMeta } from './meta'
 import { routes } from './routes'
 
 export interface PartnerStat {
@@ -47,7 +48,7 @@ export const loadPartnersPage = async (locale: Locale) => {
     ]),
   }))
   return {
-    meta: page.meta,
+    meta: pageMeta(page.meta, 'partners page'),
     hero: {
       title: page.hero.title,
       image: {

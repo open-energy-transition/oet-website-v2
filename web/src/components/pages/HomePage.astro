@@ -29,12 +29,7 @@ const container = 'max-w-page px-gutter lg:px-gutter-lg mx-auto w-full'
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{
-    headline: hero.slides[0].title,
-    label: null,
-    picture: { image: hero.slides[0].image, fit: 'cover' },
-    type: 'website',
-  }}
+  share={{ image: meta.shareImage, type: 'website' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

@@ -53,36 +53,27 @@ Integration `scripts/cms-media.mjs` runs before `dev` and `build`. It downloads 
 
 After the build, `scripts/prune-unused-assets.mjs` removes generated images that no page references.
 
-### Share cards
+### Share images
 
-Every public page gets its own 1200 × 630 JPEG for Open Graph and Twitter, with the page's picture and its visible headline (`h1`). The publication type pages and the tool category pages share one headline and picture, so their cards also show the active tab as a label. Event cards show the whole poster instead of a crop. Pages without a picture, the legal pages, use the OET background.
+Every public page sends its title and description as Open Graph tags. A page sends a picture only when its own **Share image** field in the CMS is filled; then the uploaded file is published as it is. The website makes no pictures for links and has no default: not the hero, the home page, a parent page or Site settings.
 
-- Each page component passes `share={{ headline, label, picture, type }}` to `layouts/BaseLayout.astro`. `label` is the text above the headline, or `null`. `picture` is `{ image, fit }`: `cover` fills the picture area and crops, `contain` shows the whole picture on the OET background. `picture: null` shows only the background.
-- `src/lib/shareImage.ts` asks `astro:assets` for the card, and `BaseLayout` writes the absolute URL, type, size and alt text. `/preview/*` pages have no share image.
+| Share image | Open Graph                                              | Twitter                                                  |
+| ----------- | ------------------------------------------------------- | -------------------------------------------------------- |
+| filled      | `og:image` with its `type`, `width`, `height` and `alt` | `summary_large_image` with `twitter:image` and its `alt` |
+| empty       | no `og:image` tag at all                                | `summary` without a picture                              |
+
+- Each page component passes `share={{ image, type }}` to `layouts/BaseLayout.astro`. `image` is the page's share image, or `null`. `/preview/*` pages have neither a picture nor a Twitter card.
+- `src/lib/shareImage.ts` describes the file and checks it. The CMS makes the same checks when the page is published, so a file that does not fit does not reach the build. If one does, the build fails with the name of the page. Where editors find the field: "Share images" in `cms/README.md`.
 - `src/lib/shareOrigin.ts` chooses the host of the image URL: the running server in `pnpm dev`, `VERCEL_URL` on a Vercel preview deployment, and `SITE_URL` everywhere else. `canonical` and `og:url` always use `SITE_URL`.
-- `src/lib/shareImageService.ts` is the Astro image service. It draws cards and passes every other image to Astro's Sharp service. The card text is only accepted from the URL in development, so the deployed `/_image` endpoint cannot draw arbitrary text.
-- Files go to `_astro/` under a hash of the picture, the label, the headline and the template, and are reused from Astro's build cache. A new headline, picture or template gives a new URL.
-- A picture that cannot be read, an empty headline or label, and text that does not fit, fail the build.
 
-To change the design, edit these files. No page needs to change:
-
-| File                                          | What                                                                                                         |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `src/assets/share/background.svg`             | Background for pages without a picture and behind event posters, drawn in the picture area (640 × 630)       |
-| `src/assets/share/overlay.svg`                | Panel, gradient and brand blocks over the picture (1200 × 630). Use shapes only; text in the SVG has no font |
-| `src/assets/share/PlusJakartaSans-Medium.ttf` | Font of the headline and the label (SIL Open Font License)                                                   |
-| `src/lib/shareCard.ts`                        | Positions, font sizes, line height and colours                                                               |
-
-The current design is provisional, until the final thumbnail design is supplied.
-
-To check the cards, build, serve the result and run the check. It reads the sitemap, compares every page's metadata and image with its visible headline and active tab, fails when two pages have the same card, and writes each card as a PNG. The last argument is the host that `og:image` should have: `SITE_URL` of that build.
+To check the share images, build, serve the result and run the check. It reads the sitemap and compares every page with the CMS: a page with a share image must serve exactly that file with its tags, and every other page must have no picture tags. The second argument is the host that `og:image` should have: `SITE_URL` of that build. The last one is the CMS that the build read, with unchanged content.
 
 ```bash
 node scripts/serve-dist.mjs dist/client 4399 0
-node scripts/check-share-cards.mjs http://localhost:4399 <output directory> <SITE_URL>
+node scripts/check-share-images.mjs http://localhost:4399 <SITE_URL> <PAYLOAD_URL>
 ```
 
-In `pnpm dev`, open the `og:image` URL of a page to see its card. On a Vercel preview, the same URL works in a browser that is logged in to Vercel, and the Vercel Toolbar has an Open Graph panel. Social networks cannot read a protected preview.
+On a Vercel preview, the `og:image` URL of a page works in a browser that is logged in to Vercel, and the Vercel Toolbar has an Open Graph panel. Social networks cannot read a protected preview. They also cache link previews, and for a page without a picture some apps choose one from the page themselves.
 
 ### Redirects
 
@@ -118,7 +109,7 @@ To check: open a draft's Preview from the admin; the draft content should appear
 | `pnpm check`                                 | `astro check` (types and templates)                 | no            |
 | `pnpm format`                                | Prettier with the Astro and Tailwind plugins        | no            |
 | `node --test scripts/cms-redirects.test.mjs` | Redirect validation tests                           | no            |
-| `node --test scripts/share-card.test.mjs`    | Share card tests                                    | no            |
+| `node --test scripts/share-image.test.mjs`   | Share image tests                                   | no            |
 
 On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a symlink) unless Developer Mode is on. Prerendering has already completed by then. To produce a full build, enable Developer Mode or build in a `node:22` container.
 
@@ -126,7 +117,7 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 
 1. `pnpm check`: 0 errors.
 2. `pnpm build` against a local or staging CMS.
-3. `node --test scripts/cms-redirects.test.mjs scripts/share-card.test.mjs`.
+3. `node --test scripts/cms-redirects.test.mjs scripts/share-image.test.mjs`.
 4. For visual or interactive changes, check the affected pages at 1440 px and 412 px. Also check with reduced motion.
 
 `scripts/` also holds the audit tools used during the redesign. They run against a built site or an origin; most print their usage when started without arguments:
@@ -137,7 +128,7 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 | `lighthouse.mjs`, `lighthouse-a11y.mjs`                            | Lighthouse performance and accessibility runs over representative routes                |
 | `keyboard-check.mjs`, `modes-check.mjs`, `cross-browser.mjs`       | Keyboard navigation, reduced motion and print, and Chromium/Firefox/WebKit checks       |
 | `snapshot-all.mjs`, `compare-snapshots.mjs`, `compare-content.mjs` | Screenshot and content comparisons between two builds                                   |
-| `check-share-cards.mjs`                                            | Checks the share card and its metadata on every page in the sitemap                     |
+| `check-share-images.mjs`                                           | Checks the share image, or that there is none, on every page in the sitemap             |
 | `serve-dist.mjs`                                                   | Static server for `dist/client` with optional added latency                             |
 
 They use Playwright: run `pnpm exec playwright install chromium` once.

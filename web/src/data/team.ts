@@ -6,6 +6,7 @@ import { t } from '../i18n/ui'
 import { findAll, findGlobal, required, resolved, richHtml, texts, type Doc } from '../lib/cms'
 import { facet, type PageSize } from '../lib/listing'
 import { altOf, icon, image } from '../lib/media'
+import { pageMeta } from './meta'
 import { routes } from './routes'
 import type { PersonSocialKind } from './socials'
 
@@ -152,7 +153,7 @@ export const loadTeamPage = async (locale: Locale) => {
     'team page selected country',
   )
   return {
-    meta: page.meta,
+    meta: pageMeta(page.meta, 'team page'),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'team page hero lead'),

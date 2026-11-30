@@ -29,12 +29,7 @@ const statGroups = hero.stats.map((stat) => [
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{
-    headline: hero.title,
-    label: null,
-    picture: { image: hero.image.desktop, fit: 'cover' },
-    type: 'website',
-  }}
+  share={{ image: meta.shareImage, type: 'website' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

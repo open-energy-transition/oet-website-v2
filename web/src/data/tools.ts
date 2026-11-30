@@ -2,7 +2,9 @@ import type { ImageMetadata } from 'astro'
 import type { Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import { findAll, findGlobal, required, resolved, texts, type Doc } from '../lib/cms'
-import { image } from '../lib/media'
+import { image, shareImage } from '../lib/media'
+import type { ShareImage } from '../lib/shareImage'
+import { pageMeta, type PageMeta } from './meta'
 import { routes } from './routes'
 
 export type ToolCategoryTone = 'brand' | 'brand-700' | 'neutral-900' | 'neutral-700' | 'brand-900'
@@ -13,6 +15,7 @@ export interface ToolCategory {
   label: string
   tabLabel: string
   tone: ToolCategoryTone
+  shareImage: ShareImage | null
 }
 
 export interface Tool {
@@ -35,7 +38,7 @@ export interface ToolsCta {
 }
 
 export interface ToolsPage {
-  meta: { title: string; description: string }
+  meta: PageMeta
   hero: {
     eyebrow: { label: string; mobile: boolean }
     title: string
@@ -78,10 +81,11 @@ const category = (doc: Doc<'tool-categories'>): ToolCategory => ({
   label: doc.label,
   tabLabel: doc.tabLabel,
   tone: doc.tone,
+  shareImage: shareImage(doc.shareImage, `tool category ${doc.slug}`),
 })
 
 export const loadToolCategories = async (locale: Locale): Promise<ToolCategory[]> => {
-  const docs = await findAll('tool-categories', locale, { depth: 0, sort: 'order' })
+  const docs = await findAll('tool-categories', locale, { depth: 1, sort: 'order' })
   return docs.map(category)
 }
 
@@ -92,7 +96,7 @@ export const loadToolsPage = async (locale: Locale): Promise<ToolsPage> => {
     findAll('tools', locale, { depth: 1, sort: 'order' }),
   ])
   return {
-    meta: { title: page.meta.title, description: page.meta.description },
+    meta: pageMeta(page.meta, 'tools page'),
     hero: {
       eyebrow: { label: page.hero.eyebrow, mobile: false },
       title: page.hero.title,

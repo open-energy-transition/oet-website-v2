@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { publishedRead } from '../../access'
 import { draftVersions, previewOptions } from '../../preview'
-import { icon, plainText, richText, slug, text, textarea } from '../../fields'
+import { icon, plainText, richText, shareImage, slug, text, textarea } from '../../fields'
 import { checkbox, choice, number, responsiveImage, tab } from './fields'
 
 export const accents = [
@@ -115,6 +115,7 @@ export const Departments: CollectionConfig = {
               description: 'Content of /organization/departments/<slug>.',
             },
             fields: [
+              shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
               responsiveImage('cardImage', {
                 label: 'Card image',
                 description:

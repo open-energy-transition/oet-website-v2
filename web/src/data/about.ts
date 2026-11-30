@@ -3,6 +3,7 @@ import type { Locale } from '../i18n/config'
 import { findGlobal, required, resolved, texts } from '../lib/cms'
 import { altOf, image } from '../lib/media'
 import { loadDepartments } from './departments'
+import { pageMeta } from './meta'
 
 export interface AboutAction {
   label: string
@@ -47,7 +48,7 @@ export const loadAboutPage = async (locale: Locale) => {
     loadDepartments(locale),
   ])
   return {
-    meta: page.meta,
+    meta: pageMeta(page.meta, 'about page'),
     hero: {
       title: page.hero.title,
       links: required(page.hero.links, 'about page hero links').map(({ label, href }) => ({

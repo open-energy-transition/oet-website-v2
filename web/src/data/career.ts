@@ -2,6 +2,7 @@ import type { SvgComponent } from 'astro/types'
 import type { Locale } from '../i18n/config'
 import { findGlobal, required, richHtml, texts } from '../lib/cms'
 import { icon, image } from '../lib/media'
+import { pageMeta } from './meta'
 import { loadOpenRoles } from './openRoles'
 
 export interface HiringStep {
@@ -28,7 +29,7 @@ export const loadCareerPage = async (locale: Locale) => {
     loadOpenRoles(),
   ])
   return {
-    meta: page.meta,
+    meta: pageMeta(page.meta, 'career page'),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'career page hero lead'),

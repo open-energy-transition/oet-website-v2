@@ -46,12 +46,7 @@ const gutter = 'mx-gutter border-l border-neutral-100 lg:mx-0 lg:border-l-0'
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{
-    headline: hero.title,
-    label: null,
-    picture: { image: hero.image.desktop, fit: 'cover' },
-    type: 'website',
-  }}
+  share={{ image: meta.shareImage, type: 'website' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

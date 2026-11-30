@@ -40,12 +40,7 @@ const groups = [
 <BaseLayout
   title={`${project.title} | Open Energy Transition`}
   description={project.excerpt}
-  share={{
-    headline: project.title,
-    label: null,
-    picture: { image: project.hero, fit: 'cover' },
-    type: 'article',
-  }}
+  share={{ image: project.shareImage, type: 'article' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >
