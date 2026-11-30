@@ -15,6 +15,7 @@ import { defaultLocale, locales, type Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import { indexingEnabled } from '../lib/indexing'
 import { shareImage, type ShareCard } from '../lib/shareImage'
+import { shareOrigin } from '../lib/shareOrigin'
 
 interface Share extends ShareCard {
   type: 'website' | 'article'
@@ -62,7 +63,17 @@ const alternates = locales.map((code) => ({
 }))
 const defaultAlternate = alternates.find(({ code }) => code === defaultLocale)
 if (!defaultAlternate) throw new Error(`No alternate URL for ${defaultLocale}`)
-const card = previewPage ? null : await shareImage(share, Astro.site)
+const card = previewPage
+  ? null
+  : await shareImage(
+      share,
+      shareOrigin({
+        dev: import.meta.env.DEV,
+        page: Astro.url,
+        site: Astro.site,
+        environment: process.env,
+      }),
+    )
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',

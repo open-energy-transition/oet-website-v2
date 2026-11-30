@@ -1,24 +1,32 @@
 import type { ImageMetadata } from 'astro'
 import { getImage } from 'astro:assets'
 import background from '../assets/share/background.svg'
-import { shareCardSize, shareCardVersion } from './shareCard'
+import { shareCardSize, shareCardVersion, type ShareCardFit } from './shareCard'
 
 export interface ShareCard {
   headline: string
-  image: ImageMetadata | null
+  label: string | null
+  picture: { image: ImageMetadata; fit: ShareCardFit } | null
 }
 
-export const shareImage = async ({ headline, image }: ShareCard, site: URL | undefined) => {
-  if (site === undefined) throw new Error('site is not configured')
-  const alt = headline.replace(/\s+/g, ' ').trim()
-  if (alt === '') throw new Error('Share card: the headline is empty')
+const collapse = (text: string, what: string) => {
+  const collapsed = text.replace(/\s+/g, ' ').trim()
+  if (collapsed === '') throw new Error(`Share card: the ${what} is empty`)
+  return collapsed
+}
+
+export const shareImage = async ({ headline, label, picture }: ShareCard, origin: string) => {
+  const cardHeadline = collapse(headline, 'headline')
+  const cardLabel = label === null ? undefined : collapse(label, 'label')
   const { src } = await getImage({
-    src: image === null ? background : image,
+    src: picture === null ? background : picture.image,
     ...shareCardSize,
-    fit: 'cover',
+    fit: picture === null ? 'cover' : picture.fit,
     format: 'jpg',
-    cardHeadline: alt,
+    cardHeadline,
+    cardLabel,
     cardVersion: await shareCardVersion(),
   })
-  return { url: new URL(src, site).href, type: 'image/jpeg', alt, ...shareCardSize }
+  const alt = cardLabel === undefined ? cardHeadline : `${cardLabel}: ${cardHeadline}`
+  return { url: new URL(src, origin).href, type: 'image/jpeg', alt, ...shareCardSize }
 }

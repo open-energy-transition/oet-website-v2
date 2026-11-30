@@ -42,7 +42,12 @@ const topRuleDesktop = 'lg:shadow-[inset_0_1px_0_var(--color-neutral-100)]'
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{ headline, image: hero.image.desktop, type: 'article' }}
+  share={{
+    headline,
+    label: null,
+    picture: { image: hero.image.desktop, fit: 'cover' },
+    type: 'article',
+  }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

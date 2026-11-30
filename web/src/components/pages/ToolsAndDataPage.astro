@@ -67,7 +67,12 @@ const hrefFor = (page: number) => `?page=${page}#${intro.id}`
 <BaseLayout
   title={title}
   description={meta.description}
-  share={{ headline: hero.title, image: hero.image.desktop, type: 'website' }}
+  share={{
+    headline: hero.title,
+    label: active ? active.tabLabel : null,
+    picture: { image: hero.image.desktop, fit: 'cover' },
+    type: 'website',
+  }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >
