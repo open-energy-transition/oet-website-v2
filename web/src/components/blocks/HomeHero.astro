@@ -161,14 +161,14 @@ const box = 'border border-[rgba(236,236,236,0.32)] bg-black/2 backdrop-blur-[4p
         <span
           class:list={[
             box,
-            'text-body-sm flex h-[41px] items-center gap-[10px] p-3 font-medium text-white',
+            'text-body-sm flex min-h-[41px] items-center gap-[10px] px-3 py-[10px] font-medium text-white',
           ]}
         >
-          <span class="min-w-0 flex-1">{nextLabel}</span>
-          <span class="grid">
+          <span class="shrink-0">{nextLabel}</span>
+          <span class="grid min-w-0 flex-1 items-center">
             {slides.map((_, index) => (
               <span
-                class="fade label col-start-1 row-start-1 text-right whitespace-nowrap"
+                class="fade label col-start-1 row-start-1 text-right"
                 data-slide={index}
                 data-active={index === 0 ? '' : undefined}
               >
