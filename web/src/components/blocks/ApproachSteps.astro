@@ -34,18 +34,16 @@ const tracks: Record<Mobile, Record<Columns, string>> = {
 
 const captions: Record<
   Columns,
-  { item: string; media: string; cell: string; number: string; title: string; text: string }
+  { media: string; cell: string; number: string; title: string; text: string }
 > = {
   4: {
-    item: 'self-start',
     media: 'h-[416px] text-neutral-800',
-    cell: 'p-4',
+    cell: 'flex-1 p-4',
     number: 'text-body-sm',
     title: 'text-heading-4',
     text: 'text-body-sm',
   },
   5: {
-    item: '',
     media: 'h-[372px] text-neutral-200',
     cell: 'flex-1 py-4 pr-4 pl-2 lg:min-h-[150px]',
     number: 'text-body-xs',
@@ -91,7 +89,6 @@ const cell =
           class:list={[
             'relative flex min-w-0 flex-col before:pointer-events-none before:absolute before:inset-0 before:z-10 before:border-neutral-200',
             edges[mobile],
-            caption.item,
           ]}
         >
           <div class:list={['items-center p-4', caption.media, cell]}>
