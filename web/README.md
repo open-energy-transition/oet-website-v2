@@ -53,6 +53,36 @@ Integration `scripts/cms-media.mjs` runs before `dev` and `build`. It downloads 
 
 After the build, `scripts/prune-unused-assets.mjs` removes generated images that no page references.
 
+### Share cards
+
+Every public page gets its own 1200 × 630 JPEG for Open Graph and Twitter, with the page's picture and its visible headline (`h1`). Pages without a picture, the legal pages, use the OET background.
+
+- Each page component passes `share={{ headline, image, type }}` to `layouts/BaseLayout.astro`. `headline` is required. `image: null` selects the OET background.
+- `src/lib/shareImage.ts` asks `astro:assets` for the card, and `BaseLayout` writes the absolute URL (from `SITE_URL`), type, size and alt text. `/preview/*` pages have no share image.
+- `src/lib/shareImageService.ts` is the Astro image service. It draws cards and passes every other image to Astro's Sharp service. The card text is only accepted from the URL in development, so the deployed `/_image` endpoint cannot draw arbitrary text.
+- Files go to `_astro/` under a hash of the picture, the headline and the template, and are reused from Astro's build cache. A new headline, picture or template gives a new URL.
+- A picture that cannot be read, an empty headline or a headline that does not fit at the smallest size fails the build.
+
+To change the design, edit these files. No page needs to change:
+
+| File | What |
+| --- | --- |
+| `src/assets/share/background.svg` | Background for pages without a picture, drawn in the picture area (640 × 630) |
+| `src/assets/share/overlay.svg` | Panel, gradient and brand blocks over the picture (1200 × 630). Use shapes only; text in the SVG has no font |
+| `src/assets/share/PlusJakartaSans-Medium.ttf` | Headline font (SIL Open Font License) |
+| `src/lib/shareCard.ts` | Positions, font sizes, line height and colours |
+
+The current design is provisional, until the final thumbnail design is supplied.
+
+To check the cards, build, serve the result and run the check. It reads the sitemap, compares every page's metadata and image with its visible headline, and writes each card as a PNG:
+
+```bash
+node scripts/serve-dist.mjs dist/client 4399 0
+node scripts/check-share-cards.mjs http://localhost:4399 <output directory>
+```
+
+In `pnpm dev`, open the `og:image` URL of a page to see its card.
+
 ### Redirects
 
 Integration `scripts/cms-redirects.mjs` reads the CMS `redirects` collection and turns it into Vercel redirects at build time. It rejects invalid paths, duplicates, self-redirects and cycles. A change to a redirect therefore needs a rebuild, which the CMS publish hook triggers. Test: `node --test scripts/cms-redirects.test.mjs`.
@@ -87,6 +117,7 @@ To check: open a draft's Preview from the admin; the draft content should appear
 | `pnpm check` | `astro check` (types and templates) | no |
 | `pnpm format` | Prettier with the Astro and Tailwind plugins | no |
 | `node --test scripts/cms-redirects.test.mjs` | Redirect validation tests | no |
+| `node --test scripts/share-card.test.mjs` | Share card tests | no |
 
 On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a symlink) unless Developer Mode is on. Prerendering has already completed by then. To produce a full build, enable Developer Mode or build in a `node:22` container.
 
@@ -94,7 +125,7 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 
 1. `pnpm check`: 0 errors.
 2. `pnpm build` against a local or staging CMS.
-3. `node --test scripts/cms-redirects.test.mjs`.
+3. `node --test scripts/cms-redirects.test.mjs scripts/share-card.test.mjs`.
 4. For visual or interactive changes, check the affected pages at 1440 px and 412 px. Also check with reduced motion.
 
 `scripts/` also holds the audit tools used during the redesign. They run against a built site or an origin; most print their usage when started without arguments:
@@ -105,6 +136,7 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 | `lighthouse.mjs`, `lighthouse-a11y.mjs` | Lighthouse performance and accessibility runs over representative routes |
 | `keyboard-check.mjs`, `modes-check.mjs`, `cross-browser.mjs` | Keyboard navigation, reduced motion and print, and Chromium/Firefox/WebKit checks |
 | `snapshot-all.mjs`, `compare-snapshots.mjs`, `compare-content.mjs` | Screenshot and content comparisons between two builds |
+| `check-share-cards.mjs` | Checks the share card and its metadata on every page in the sitemap |
 | `serve-dist.mjs` | Static server for `dist/client` with optional added latency |
 
 They use Playwright: run `pnpm exec playwright install chromium` once.
