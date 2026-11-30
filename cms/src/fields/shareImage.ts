@@ -1,43 +1,43 @@
-import type { UploadField, UploadFieldSingleValidation } from 'payload'
+import type { PayloadRequest, UploadField, UploadFieldSingleValidation } from 'payload'
 
-const mimeTypes = ['image/jpeg', 'image/png']
-const minWidth = 1200
-const ratio = 1200 / 630
-const ratioTolerance = 0.01
-const maxBytes = 5_000_000
+import { readMediaFile } from '../mediaFile'
+import type { Media } from '../payload-types'
+import { isTurnedByExif } from './exifOrientation'
+import {
+  shareFileProblem,
+  shareImageFilter,
+  shareImageProblem,
+  turnedProblem,
+  unavailableProblem,
+  unreadableProblem,
+} from './shareImageRules'
 
-interface ShareMedia {
-  mimeType?: string | null
-  width?: number | null
-  height?: number | null
-  filesize?: number | null
-  alt?: string | null
+const turnedFileProblem = async (media: Media, req: PayloadRequest): Promise<string | null> => {
+  const file = await readMediaFile(media, req).catch((error: unknown) => {
+    req.payload.logger.error(error)
+    return null
+  })
+  if (file === null) return unavailableProblem
+  try {
+    return isTurnedByExif(file) ? turnedProblem : null
+  } catch (error) {
+    req.payload.logger.error(error)
+    return unreadableProblem
+  }
 }
 
-export const shareImageProblem = ({
-  mimeType,
-  width,
-  height,
-  filesize,
-  alt,
-}: ShareMedia): string | null => {
-  if (typeof mimeType !== 'string' || !mimeTypes.includes(mimeType))
-    return 'A share image must be a JPEG or PNG file.'
-  if (typeof width !== 'number' || typeof height !== 'number')
-    return 'The size of this share image is unknown. Upload the file again.'
-  if (width < minWidth || Math.abs(width / height / ratio - 1) > ratioTolerance)
-    return `A share image must be 1200 × 630 pixels, or larger in the same shape. This one is ${width} × ${height}.`
-  if (typeof filesize !== 'number')
-    return 'The file size of this share image is unknown. Upload the file again.'
-  if (filesize > maxBytes)
-    return `A share image can be 5 MB at most. This one is ${(filesize / 1_000_000).toFixed(1)} MB.`
-  if (typeof alt !== 'string' || alt.trim() === '')
-    return 'A share image needs an alternative text. Edit the image, fill in Alt, and save it.'
-  return null
+const mediaProblem = async (media: Media, req: PayloadRequest): Promise<string | null> => {
+  const fileProblem = shareFileProblem(media)
+  if (fileProblem !== null) return fileProblem
+  const turned = await turnedFileProblem(media, req)
+  return turned === null ? shareImageProblem(media) : turned
 }
 
-const validateShareImage: UploadFieldSingleValidation = async (value, { req }) => {
-  if (value === null || value === undefined) return true
+export const shareImageValueProblem = async (
+  value: unknown,
+  req: PayloadRequest,
+): Promise<string | null> => {
+  if (value === null || value === undefined) return null
   if (typeof value !== 'number') return 'Choose an image from the media library.'
   const media = await req.payload.findByID({
     collection: 'media',
@@ -47,12 +47,16 @@ const validateShareImage: UploadFieldSingleValidation = async (value, { req }) =
     req,
   })
   if (media === null) return 'This image is no longer in the media library.'
-  const problem = shareImageProblem(media)
+  return mediaProblem(media, req)
+}
+
+const validateShareImage: UploadFieldSingleValidation = async (value, { req }) => {
+  const problem = await shareImageValueProblem(value, req)
   return problem === null ? true : problem
 }
 
 const description =
-  'Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.'
+  'Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.'
 
 export const shareImage = (options: {
   name: string
@@ -64,10 +68,7 @@ export const shareImage = (options: {
   relationTo: 'media',
   label: options.label,
   custom: { shareImage: true },
-  filterOptions: {
-    mimeType: { in: mimeTypes },
-    width: { greater_than_equal: minWidth },
-  },
+  filterOptions: shareImageFilter,
   validate: validateShareImage,
   admin: { description: `${options.page} ${description}` },
 })

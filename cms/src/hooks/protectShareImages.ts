@@ -3,29 +3,24 @@ import {
   type CollectionBeforeChangeHook,
   type CollectionBeforeOperationHook,
   type CollectionSlug,
-  type FlattenedField,
   type GlobalSlug,
   type PayloadRequest,
+  type Where,
 } from 'payload'
 import { getObjectDotNotation } from 'payload/shared'
 
-import { shareImageProblem } from '../fields/shareImage'
-
-const shareImagePaths = (fields: FlattenedField[], parent: string): string[] =>
-  fields.flatMap((field) => {
-    if (field.type === 'group' || (field.type === 'tab' && 'name' in field))
-      return shareImagePaths(field.flattenedFields, `${parent}${field.name}.`)
-    return field.type === 'upload' && field.custom?.shareImage === true
-      ? [`${parent}${field.name}`]
-      : []
-  })
+import { shareImageProblem } from '../fields/shareImageRules'
+import { shareImagePaths } from './shareImagePaths'
 
 const usedInCollection = async (req: PayloadRequest, collection: CollectionSlug, id: number) => {
-  const paths = shareImagePaths(req.payload.collections[collection].config.flattenedFields, '')
+  const { flattenedFields } = req.payload.collections[collection].config
+  const paths = shareImagePaths(flattenedFields, '')
   if (paths.length === 0) return false
+  const inUse: Where = { or: paths.map((path) => ({ [path]: { equals: id } })) }
+  const hasDrafts = flattenedFields.some(({ name }) => name === '_status')
   const { totalDocs } = await req.payload.count({
     collection,
-    where: { or: paths.map((path) => ({ [path]: { equals: id } })) },
+    where: hasDrafts ? { and: [inUse, { _status: { equals: 'published' } }] } : inUse,
     req,
   })
   return totalDocs > 0
@@ -49,17 +44,37 @@ const usedAsShareImage = async (req: PayloadRequest, id: number) => {
 }
 
 const refusal = (reason: string) =>
-  new APIError(`This image is the share image of a page. ${reason}`, 400, null, true)
+  new APIError(`This image is the share image of a published page. ${reason}`, 400, null, true)
+
+const mediaIds = async (
+  { id, where }: { id?: number | string; where?: Where },
+  req: PayloadRequest,
+) => {
+  if (id !== undefined) {
+    if (typeof id !== 'number') throw new Error('The media id is not a number')
+    return [id]
+  }
+  if (where === undefined) throw new Error('The media update has no id and no filter')
+  const { docs } = await req.payload.find({
+    collection: 'media',
+    where,
+    depth: 0,
+    pagination: false,
+    req,
+  })
+  return docs.map((doc) => doc.id)
+}
 
 export const keepShareImageFile: CollectionBeforeOperationHook = async ({
   args,
   operation,
   req,
 }) => {
-  if (operation !== 'update' || !req.file || !('id' in args)) return args
-  if (typeof args.id !== 'number') throw new Error('The media id is not a number')
-  if (!(await usedAsShareImage(req, args.id))) return args
-  throw refusal('Its file cannot be replaced. Upload a new image and choose it on that page.')
+  if (operation !== 'update' || !req.file) return args
+  for (const id of await mediaIds(args, req))
+    if (await usedAsShareImage(req, id))
+      throw refusal('Its file cannot be replaced. Upload a new image and choose it on that page.')
+  return args
 }
 
 export const keepShareImageEligible: CollectionBeforeChangeHook = async ({
