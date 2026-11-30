@@ -76,13 +76,7 @@ const grid =
 <BaseLayout
   title={title}
   description={meta.description}
-  share={{
-    headline: hero.title,
-    label: activeTab ? activeTab.label : null,
-    picture: { image: hero.image.desktop, fit: 'cover' },
-    override: activeTab ? activeTab.shareImage : meta.shareImage,
-    type: 'website',
-  }}
+  share={{ image: activeTab ? activeTab.shareImage : meta.shareImage, type: 'website' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

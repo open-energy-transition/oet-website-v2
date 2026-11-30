@@ -52,13 +52,7 @@ const tocItems = blocks.flatMap((block) => block.items)
 <BaseLayout
   title={`${publication.title} | Open Energy Transition`}
   description={publication.excerpt}
-  share={{
-    headline: publication.title,
-    label: null,
-    picture: { image: publication.detail.hero, fit: 'cover' },
-    override: publication.shareImage,
-    type: 'article',
-  }}
+  share={{ image: publication.shareImage, type: 'article' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

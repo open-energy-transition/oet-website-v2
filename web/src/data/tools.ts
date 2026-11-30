@@ -2,8 +2,8 @@ import type { ImageMetadata } from 'astro'
 import type { Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import { findAll, findGlobal, required, resolved, texts, type Doc } from '../lib/cms'
-import { image, shareOverride } from '../lib/media'
-import type { ShareOverride } from '../lib/shareOverride'
+import { image, shareImage } from '../lib/media'
+import type { ShareImage } from '../lib/shareImage'
 import { pageMeta, type PageMeta } from './meta'
 import { routes } from './routes'
 
@@ -15,7 +15,7 @@ export interface ToolCategory {
   label: string
   tabLabel: string
   tone: ToolCategoryTone
-  shareImage: ShareOverride | null
+  shareImage: ShareImage | null
 }
 
 export interface Tool {
@@ -81,7 +81,7 @@ const category = (doc: Doc<'tool-categories'>): ToolCategory => ({
   label: doc.label,
   tabLabel: doc.tabLabel,
   tone: doc.tone,
-  shareImage: shareOverride(doc.shareImage, `tool category ${doc.slug}`),
+  shareImage: shareImage(doc.shareImage, `tool category ${doc.slug}`),
 })
 
 export const loadToolCategories = async (locale: Locale): Promise<ToolCategory[]> => {

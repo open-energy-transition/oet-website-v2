@@ -1,38 +1,29 @@
 import type { ImageMetadata } from 'astro'
-import { getImage } from 'astro:assets'
-import background from '../assets/share/background.svg'
-import { shareCardSize, shareCardVersion, type ShareCardFit } from './shareCard'
-import { overrideImage, type ShareOverride } from './shareOverride'
 
-export interface ShareCard {
-  headline: string
-  label: string | null
-  picture: { image: ImageMetadata; fit: ShareCardFit } | null
-  override: ShareOverride | null
+export interface ShareImage {
+  image: ImageMetadata
+  alt: string
+  what: string
 }
 
-const collapse = (text: string, what: string) => {
-  const collapsed = text.replace(/\s+/g, ' ').trim()
-  if (collapsed === '') throw new Error(`Share card: the ${what} is empty`)
-  return collapsed
+const types: Partial<Record<ImageMetadata['format'], string>> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
 }
 
-export const shareImage = async (
-  { headline, label, picture, override }: ShareCard,
-  origin: string,
-) => {
-  if (override !== null) return overrideImage(override, origin)
-  const cardHeadline = collapse(headline, 'headline')
-  const cardLabel = label === null ? undefined : collapse(label, 'label')
-  const { src } = await getImage({
-    src: picture === null ? background : picture.image,
-    ...shareCardSize,
-    fit: picture === null ? 'cover' : picture.fit,
-    format: 'jpg',
-    cardHeadline,
-    cardLabel,
-    cardVersion: await shareCardVersion(),
-  })
-  const alt = cardLabel === undefined ? cardHeadline : `${cardLabel}: ${cardHeadline}`
-  return { url: new URL(src, origin).href, type: 'image/jpeg', alt, ...shareCardSize }
+const minWidth = 1200
+const ratio = 1200 / 630
+const ratioTolerance = 0.01
+
+export const shareImageTags = ({ image, alt, what }: ShareImage, origin: string) => {
+  const { src, width, height, format, orientation } = image
+  const type = types[format]
+  if (type === undefined) throw new Error(`${what}: ${format} is not JPEG or PNG`)
+  if (orientation !== undefined && orientation > 1)
+    throw new Error(`${what}: the file is stored turned (EXIF orientation ${orientation})`)
+  if (width < minWidth || Math.abs(width / height / ratio - 1) > ratioTolerance)
+    throw new Error(`${what}: ${width} x ${height} is not 1200 x 630 or larger in the same shape`)
+  if (alt.trim() === '') throw new Error(`${what}: the alternative text is empty`)
+  return { url: new URL(src, origin).href, type, alt: alt.trim(), width, height }
 }

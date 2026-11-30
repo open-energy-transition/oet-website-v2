@@ -16,8 +16,8 @@ import {
   type Doc,
 } from '../lib/cms'
 import { facet, type PageSize } from '../lib/listing'
-import { altOf, icon, image, shareOverride } from '../lib/media'
-import type { ShareOverride } from '../lib/shareOverride'
+import { altOf, icon, image, shareImage } from '../lib/media'
+import type { ShareImage } from '../lib/shareImage'
 import { pageMeta } from './meta'
 import {
   articleHtml,
@@ -78,7 +78,7 @@ export interface Publication {
   frame: FrameTone
   facets: Record<'region' | 'service' | 'product' | 'tag', string>
   isoDate: string
-  shareImage: ShareOverride | null
+  shareImage: ShareImage | null
   detail: PublicationDetail
 }
 
@@ -86,7 +86,7 @@ interface PublicationTypeTab {
   type: PublicationTypeId
   label: string
   href: string
-  shareImage: ShareOverride | null
+  shareImage: ShareImage | null
 }
 
 type PublicationDoc = Doc<'publications'>
@@ -162,7 +162,7 @@ const publication = (
       ),
     },
     isoDate: draftRequired(doc.date, `${what} date`, (value) => value, ''),
-    shareImage: shareOverride(doc.shareImage, what),
+    shareImage: shareImage(doc.shareImage, what),
     detail: {
       highlight: draftText(doc.highlight, `${what} highlight`),
       authorNames: draftList(doc.authors, `${what} authors`).map((author) =>
@@ -242,25 +242,25 @@ export const loadPublicationsPage = async (locale: Locale) => {
           type: 'academic',
           label: tabs.academic,
           href: routes.academicPublications,
-          shareImage: shareOverride(page.shareImageAcademic, 'academic publications page'),
+          shareImage: shareImage(page.shareImageAcademic, 'academic publications page'),
         },
         {
           type: 'blogs',
           label: tabs.blogs,
           href: routes.blogs,
-          shareImage: shareOverride(page.shareImageBlogs, 'blogs page'),
+          shareImage: shareImage(page.shareImageBlogs, 'blogs page'),
         },
         {
           type: 'policy-briefs',
           label: tabs.policyBriefs,
           href: routes.policyBriefs,
-          shareImage: shareOverride(page.shareImagePolicyBriefs, 'policy briefs page'),
+          shareImage: shareImage(page.shareImagePolicyBriefs, 'policy briefs page'),
         },
         {
           type: 'reports',
           label: tabs.reports,
           href: routes.reports,
-          shareImage: shareOverride(page.shareImageReports, 'reports page'),
+          shareImage: shareImage(page.shareImageReports, 'reports page'),
         },
       ] satisfies PublicationTypeTab[],
       pageSize: { desktop: 9, mobile: 5 } satisfies PageSize,

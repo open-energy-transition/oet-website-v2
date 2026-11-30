@@ -16,9 +16,9 @@ import {
   type GlobalDoc,
 } from '../lib/cms'
 import { facet, type PageSize } from '../lib/listing'
-import { altOf, image, optionalImage, shareOverride } from '../lib/media'
+import { altOf, image, optionalImage, shareImage } from '../lib/media'
 import { logoBox, logoFits } from '../lib/logoSize'
-import type { ShareOverride } from '../lib/shareOverride'
+import type { ShareImage } from '../lib/shareImage'
 import { pageMeta } from './meta'
 import {
   articleHtml,
@@ -78,7 +78,7 @@ export interface Project {
   partnerLink: PartnerLink | null
   facets: Record<'status' | 'region' | 'service' | 'product' | 'tag', string>
   date: string
-  shareImage: ShareOverride | null
+  shareImage: ShareImage | null
   detail: ProjectDetail
 }
 
@@ -166,7 +166,7 @@ const project = (
       ),
     },
     date: draftDate(doc.startDate, `${what} start date`, (value) => value),
-    shareImage: shareOverride(doc.shareImage, what),
+    shareImage: shareImage(doc.shareImage, what),
     detail: {
       highlights: optionalTexts(doc.highlights),
       tools: required(doc.tools, `${what} tools`).map(

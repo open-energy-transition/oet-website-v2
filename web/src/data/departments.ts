@@ -5,8 +5,8 @@ import PeopleGroup from '../icons/people-group.svg'
 import type { Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import { findAll, findGlobal, required, resolved, richHtml, type Doc } from '../lib/cms'
-import { altOf, icon, image, shareOverride } from '../lib/media'
-import type { ShareOverride } from '../lib/shareOverride'
+import { altOf, icon, image, shareImage } from '../lib/media'
+import type { ShareImage } from '../lib/shareImage'
 import { pageMeta } from './meta'
 import { partnerTag, projectPeriod } from './projects'
 import { routes } from './routes'
@@ -58,7 +58,7 @@ export interface DepartmentDetail {
     outro: string | null
   }
   mobileColumn: 326 | 332
-  shareImage: ShareOverride | null
+  shareImage: ShareImage | null
 }
 
 export interface Department {
@@ -117,7 +117,7 @@ const toDetail = (doc: DepartmentDoc): DepartmentDetail => {
           : richHtml(detail.worksOutroHtml, `${what} works outro`),
     },
     mobileColumn: mobileColumns[required(detail.mobileColumn, `${what} mobile column`)],
-    shareImage: shareOverride(detail.shareImage, what),
+    shareImage: shareImage(detail.shareImage, what),
   }
 }
 

@@ -14,10 +14,11 @@ import { loadSiteSettings } from '../data/site'
 import { defaultLocale, locales, type Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import { indexingEnabled } from '../lib/indexing'
-import { shareImage, type ShareCard } from '../lib/shareImage'
+import { shareImageTags, type ShareImage } from '../lib/shareImage'
 import { shareOrigin } from '../lib/shareOrigin'
 
-interface Share extends ShareCard {
+interface Share {
+  image: ShareImage | null
   type: 'website' | 'article'
 }
 
@@ -63,17 +64,18 @@ const alternates = locales.map((code) => ({
 }))
 const defaultAlternate = alternates.find(({ code }) => code === defaultLocale)
 if (!defaultAlternate) throw new Error(`No alternate URL for ${defaultLocale}`)
-const card = previewPage
-  ? null
-  : await shareImage(
-      share,
-      shareOrigin({
-        dev: import.meta.env.DEV,
-        page: Astro.url,
-        site: Astro.site,
-        environment: process.env,
-      }),
-    )
+const shareImage =
+  previewPage || share.image === null
+    ? null
+    : shareImageTags(
+        share.image,
+        shareOrigin({
+          dev: import.meta.env.DEV,
+          page: Astro.url,
+          site: Astro.site,
+          environment: process.env,
+        }),
+      )
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -103,16 +105,18 @@ const organization = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {card && (
+    {!previewPage && (
+      <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'} />
+    )}
+    {shareImage && (
       <>
-        <meta property="og:image" content={card.url} />
-        <meta property="og:image:type" content={card.type} />
-        <meta property="og:image:width" content={String(card.width)} />
-        <meta property="og:image:height" content={String(card.height)} />
-        <meta property="og:image:alt" content={card.alt} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content={card.url} />
-        <meta name="twitter:image:alt" content={card.alt} />
+        <meta property="og:image" content={shareImage.url} />
+        <meta property="og:image:type" content={shareImage.type} />
+        <meta property="og:image:width" content={String(shareImage.width)} />
+        <meta property="og:image:height" content={String(shareImage.height)} />
+        <meta property="og:image:alt" content={shareImage.alt} />
+        <meta name="twitter:image" content={shareImage.url} />
+        <meta name="twitter:image:alt" content={shareImage.alt} />
       </>
     )}
     <script type="application/ld+json" set:html={JSON.stringify(organization)} />
