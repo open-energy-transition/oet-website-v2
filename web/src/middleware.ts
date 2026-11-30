@@ -1,5 +1,6 @@
 import { defineMiddleware, sequence } from 'astro:middleware'
 import { openExternalLinksInNewTab } from './lib/externalLinks'
+import { protectEmails } from './lib/protectEmails'
 import { previewSecret, withPreview } from './lib/preview'
 
 const preview = defineMiddleware((context, next) => {
@@ -14,12 +15,12 @@ const preview = defineMiddleware((context, next) => {
   })
 })
 
-const externalLinks = defineMiddleware(async (context, next) => {
+const links = defineMiddleware(async (context, next) => {
   const response = await next()
   if (!response.headers.get('Content-Type')?.startsWith('text/html')) return response
   if (context.site === undefined) throw new Error('site is not configured')
-  const html = openExternalLinksInNewTab(await response.text(), context.site.host)
+  const html = protectEmails(openExternalLinksInNewTab(await response.text(), context.site.host))
   return new Response(html, { status: response.status, headers: response.headers })
 })
 
-export const onRequest = sequence(externalLinks, preview)
+export const onRequest = sequence(links, preview)

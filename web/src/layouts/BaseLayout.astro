@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets'
 import { getAbsoluteLocaleUrl } from 'astro:i18n'
 import '../styles/global.css'
 import ConsentManager from '../components/layout/ConsentManager.astro'
+import EmailLinks from '../components/layout/EmailLinks.astro'
 import LivePreview from '../components/layout/LivePreview.astro'
 import PreviewMissing from '../components/layout/PreviewMissing.astro'
 import Preloader from '../components/layout/Preloader.astro'
@@ -121,6 +122,7 @@ const organization = {
     />
     <slot />
     <SiteFooter content={footer} locale={locale} />
+    <EmailLinks />
     {previewPage ? (
       <>
         <PreviewMissing />
