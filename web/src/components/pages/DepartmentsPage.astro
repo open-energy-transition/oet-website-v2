@@ -20,7 +20,7 @@ const [{ meta, hero, heading: departmentsHeading }, departments] = await Promise
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{ image: null, type: 'website' }}
+  share={{ headline: hero.title, image: hero.image.desktop, type: 'website' }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

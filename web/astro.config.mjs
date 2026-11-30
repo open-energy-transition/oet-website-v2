@@ -34,6 +34,9 @@ export default defineConfig({
       prefixDefaultLocale: false,
     },
   },
+  image: {
+    service: { entrypoint: './src/lib/shareImageService.ts' },
+  },
   devToolbar: {
     enabled: false,
   },
