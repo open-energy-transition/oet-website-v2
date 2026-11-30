@@ -119,7 +119,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Cookie consent',
           description:
-            'Texts of the cookie banner and of the privacy settings dialog that "Cookies Settings" in the footer opens. The banner only appears when a Google Tag Manager id is set, because there is nothing else to consent to.',
+            'Texts of the cookie banner and of the privacy settings dialog that "Cookies Settings" in the footer opens. The banner only appears when a Google tag id is set, because there is nothing else to consent to.',
           fields: [
             {
               name: 'consent',
@@ -148,7 +148,8 @@ export const SiteSettings: GlobalConfig = {
                 textarea('analyticsDescription', {
                   required: true,
                   label: 'Analytics service description',
-                  description: 'What Google Tag Manager collects and who processes it.',
+                  description:
+                    'What the analytics service collects and who processes it. Name the service that the Google tag id belongs to.',
                 }),
               ],
             },
