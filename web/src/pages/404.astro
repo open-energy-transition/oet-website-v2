@@ -1,0 +1,49 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import logo from '../assets/brand/oet-logo-colour.svg?url&no-inline'
+import Button from '../components/ui/Button.astro'
+import { defaultLocale } from '../i18n/config'
+import { t } from '../i18n/ui'
+import '../styles/global.css'
+
+const home = getRelativeLocaleUrl(defaultLocale, '')
+const title = t(defaultLocale, 'notFound.title')
+---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} | Open Energy Transition</title>
+  </head>
+  <body class="mx-auto flex min-h-svh max-w-page flex-col px-gutter lg:px-gutter-lg">
+    <header class="flex items-center border-b border-neutral-200 py-6 lg:py-10">
+      <a href={home}>
+        <img src={logo} width="142" height="33" alt={t(defaultLocale, 'nav.home')} />
+      </a>
+    </header>
+    <main class="my-auto grid items-end gap-8 py-16 md:grid-cols-2 md:gap-12">
+      <p class="text-[clamp(6rem,20vw,18rem)] leading-none font-semibold tracking-[-0.08em] text-brand-600">
+        404
+      </p>
+      <div class="border-l border-neutral-200 pl-5 lg:pl-10">
+        <h1 class="text-display-3 font-semibold text-neutral-950">{title}</h1>
+        <p class="mt-4 max-w-sm text-body-lg text-neutral-700">
+          {t(defaultLocale, 'notFound.description')}
+        </p>
+        <Button
+          href={home}
+          label={t(defaultLocale, 'notFound.home')}
+          variant="primary"
+          size="lg"
+          arrow={true}
+          newTab={false}
+          class="mt-8"
+        />
+      </div>
+    </main>
+  </body>
+</html>
