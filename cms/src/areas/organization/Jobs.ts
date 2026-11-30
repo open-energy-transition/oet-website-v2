@@ -19,10 +19,11 @@ export const Jobs: CollectionConfig = {
   slug: 'jobs',
   access: publicRead,
   admin: {
+    hidden: true,
     group: 'Organization',
     useAsTitle: 'title',
     defaultColumns: ['title', 'location', 'theme', 'updatedAt'],
-    description: 'Open roles on the career page.',
+    description: 'Not used: the career page shows the Greenhouse job board.',
   },
   defaultSort: 'title',
   fields: [

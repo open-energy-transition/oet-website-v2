@@ -110,9 +110,9 @@ const en = {
   'department.meetTheTeam': 'Meet The Team',
   'job.seeBoard': 'See Job Board',
   'job.location': 'Location',
-  'job.languages': 'Languages',
+  'job.department': 'Department',
   'job.workMode': 'Work mode',
-  'job.employmentType': 'Employment type',
+  'job.none': 'There are no open roles at the moment.',
   'globe.label': 'Where the OET team works',
   'globe.hint':
     'Drag the globe or use the arrow keys to rotate it. Select a country to see its teammates.',

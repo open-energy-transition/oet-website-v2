@@ -2567,7 +2567,7 @@ export interface FormSubmission {
   createdAt: string;
 }
 /**
- * Open roles on the career page.
+ * Not used: the career page shows the Greenhouse job board.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "jobs".
@@ -5394,7 +5394,7 @@ export interface PartnersPage {
   createdAt?: string | null;
 }
 /**
- * Content of /organization/career. The job cards are the Jobs collection.
+ * Content of /organization/career. The job cards and the open roles figure come from the Greenhouse job board.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "career-page".
@@ -5520,12 +5520,9 @@ export interface CareerPage {
       | 'worldwide-network'
       | 'yoga-ball';
     /**
-     * Figure and label in the hero.
+     * The figure is the number of jobs on the Greenhouse job board.
      */
     count: {
-      /**
-       * Shown as written; not counted from the documents.
-       */
       value: string;
       label: string;
     };

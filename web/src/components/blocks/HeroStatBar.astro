@@ -4,7 +4,13 @@ import ArrowDown from '../../icons/arrow-down.svg'
 import Button from '../ui/Button.astro'
 
 type IconCell = { kind: 'icon'; icon: SvgComponent; tone: 'brand' | 'light' }
-type CountCell = { kind: 'count'; value: string; label: string; tone: 'outline' | 'glass' }
+type CountCell = {
+  kind: 'count'
+  value: string
+  label: string
+  tone: 'outline' | 'glass'
+  name?: string
+}
 type Action = { href: string; label: string; icon: 'arrow-right' | 'arrow-down' }
 
 interface Props {
@@ -50,7 +56,7 @@ const actionBase =
               countTones[cell.tone],
             ]}
           >
-            <span>{cell.value}</span>
+            <span data-figure={cell.name}>{cell.value}</span>
             <span>{cell.label}</span>
           </span>
         ),
