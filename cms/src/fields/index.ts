@@ -12,6 +12,7 @@ import type {
 } from 'payload'
 
 import { htmlConverters } from '../editor'
+import { encodeEmail } from '../hooks/encodeEmail'
 import { iconNames } from './iconNames'
 
 type Common = { required: boolean; label?: string; description?: string }
@@ -240,11 +241,14 @@ export const socialLinks = (options: {
           label: 'Network',
           options: personSocialKinds.map((value) => ({ label: personSocialLabels[value], value })),
         },
-        href('href', {
-          required: true,
-          label: 'Target',
-          description: 'Full URL (https://…) or mailto: address for email.',
-        }),
+        {
+          ...href('href', {
+            required: true,
+            label: 'Target',
+            description: 'Full URL (https://…) or mailto: address for email.',
+          }),
+          hooks: { afterRead: [encodeEmail] },
+        },
       ],
     },
   ],
