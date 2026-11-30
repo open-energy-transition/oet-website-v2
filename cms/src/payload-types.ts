@@ -4234,7 +4234,7 @@ export interface SiteSetting {
     necessaryDescription: string;
     analyticsTitle: string;
     /**
-     * What Google Tag Manager collects and who processes it.
+     * What the analytics service collects and who processes it. Name the service that the Google tag id belongs to.
      */
     analyticsDescription: string;
   };
