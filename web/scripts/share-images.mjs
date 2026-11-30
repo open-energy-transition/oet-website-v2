@@ -36,7 +36,7 @@ const read = async (path, cms) => {
   return response.json()
 }
 
-export const loadOverrides = async (cms) => {
+export const loadShareImages = async (cms) => {
   const fromGlobals = Object.entries(globals).map(async ([slug, route]) => {
     const doc = await read(`/api/globals/${slug}?depth=1`, cms)
     const types = slug === 'publications-page' ? Object.entries(publicationTypes) : []
@@ -58,13 +58,50 @@ export const loadOverrides = async (cms) => {
   )
 }
 
-export const repeatedCards = (cards) => {
-  const automatic = cards.filter(({ override }) => !override)
-  const sameAs = ({ image, hash }) =>
-    automatic
-      .filter((other) => other.image === image || other.hash === hash)
-      .map(({ route }) => route)
-  return new Map(
-    automatic.map((card) => [card.route, sameAs(card)]).filter(([, routes]) => routes.length > 1),
-  )
+const textTags = ['description', 'og:title', 'og:description', 'og:url', 'twitter:card']
+
+const imageTags = ({ image, type, width, height, alt }) => [
+  ['og:image', image],
+  ['og:image:alt', alt],
+  ['og:image:height', String(height)],
+  ['og:image:type', type],
+  ['og:image:width', String(width)],
+  ['twitter:image', image],
+  ['twitter:image:alt', alt],
+]
+
+export const shareProblems = ({ found, publicUrl, wanted, served }) => {
+  const { title, canonicals, imageLinks, tags, structured } = found
+  const problems = []
+  const expect = (what, actual, right) => {
+    const [got, expected] = [JSON.stringify(actual), JSON.stringify(right)]
+    if (got !== expected) problems.push(`${what}: got ${got}, expected ${expected}`)
+  }
+  const all = (name) => tags.filter(([key]) => key === name).map(([, content]) => content)
+  for (const name of textTags) {
+    const contents = all(name)
+    if (contents.length !== 1 || contents[0].trim() === '')
+      problems.push(`${name}: got ${JSON.stringify(contents)}, expected one text`)
+  }
+  expect('canonical', canonicals, [publicUrl])
+  expect('og:url', all('og:url'), [publicUrl])
+  expect('og:title', all('og:title'), [title])
+  expect('og:description', all('og:description'), all('description'))
+  expect('picture links', imageLinks, 0)
+  if (structured.some((text) => /"(image|logo|thumbnailUrl)"/.test(text)))
+    problems.push('the structured data has a picture')
+  const images = tags
+    .filter(([name]) => /^(og|twitter):image/.test(name))
+    .sort(([a], [b]) => a.localeCompare(b))
+  if (wanted === null) {
+    expect('twitter:card', all('twitter:card'), ['summary'])
+    expect('image tags', images, [])
+    return problems
+  }
+  const [image] = all('og:image')
+  expect('twitter:card', all('twitter:card'), ['summary_large_image'])
+  expect('image tags', images, imageTags({ ...wanted, image }))
+  for (const key of ['origin', 'type', 'format', 'width', 'height', 'hash'])
+    expect(`served ${key}`, served === null ? null : served[key], wanted[key])
+  return problems
 }
