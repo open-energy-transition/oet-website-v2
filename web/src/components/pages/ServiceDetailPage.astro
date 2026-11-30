@@ -24,6 +24,7 @@ const { service, shared } = Astro.props
 const { eyebrow, approach, ctaActions } = shared
 const locale = defaultLocale
 const { meta, hero, intro, offerings, values, related, cta } = service
+const headline = typeof hero.title === 'string' ? hero.title : hero.title.desktop
 
 const valueColumns: Record<Service['values']['columns'], string> = {
   5: 'lg:grid-cols-5',
@@ -41,7 +42,12 @@ const topRuleDesktop = 'lg:shadow-[inset_0_1px_0_var(--color-neutral-100)]'
 <BaseLayout
   title={meta.title}
   description={meta.description}
-  share={{ image: hero.image.desktop, type: 'article' }}
+  share={{
+    headline,
+    label: null,
+    picture: { image: hero.image.desktop, fit: 'cover' },
+    type: 'article',
+  }}
   headerTheme="dark"
   initialHeaderTheme="light"
 >

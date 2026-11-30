@@ -83,7 +83,12 @@ const thumbnailLabel = (position: number, total: number) =>
 <BaseLayout
   title={event.title}
   description={event.excerpt}
-  share={{ image: event.poster.image, type: 'article' }}
+  share={{
+    headline: event.title,
+    label: null,
+    picture: { image: event.poster.image, fit: 'contain' },
+    type: 'article',
+  }}
   headerTheme="dark"
   initialHeaderTheme="dark"
 >
