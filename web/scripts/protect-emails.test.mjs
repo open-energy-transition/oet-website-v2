@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { decodeEmail } from '../src/lib/emailCode.ts'
+import { decodeEmail, encodeEmail } from '../src/lib/emailCode.ts'
 import { protectEmails } from '../src/lib/protectEmails.ts'
 
 const codes = (html) => [...html.matchAll(/data-email="([^"]+)"/g)].map((match) => match[1])
@@ -12,6 +12,18 @@ test('hides the address of a mailto link and keeps its query', () => {
   assert.ok(!html.includes('@'))
   assert.ok(html.includes('href="#email"'))
   assert.deepEqual(codes(html).map(decodeEmail), ['a.b@oet.org?subject=Hi&cc=c@oet.org'])
+})
+
+test('keeps an address that the CMS already encoded', () => {
+  const html = protectEmails(`<a href="email:${encodeEmail('a.b@oet.org')}">Mail</a>`)
+  assert.ok(html.includes('href="#email"'))
+  assert.deepEqual(codes(html).map(decodeEmail), ['a.b@oet.org'])
+})
+
+test('encodes characters outside Latin-1', () => {
+  const target = 'łukasz@oet.org?subject=Hi – there'
+  assert.equal(decodeEmail(encodeEmail(target)), target)
+  assert.equal(encodeEmail('a.b@oet.org'), btoa('gro.teo@b.a'))
 })
 
 test('hides addresses in text and keeps a full stop after them', () => {

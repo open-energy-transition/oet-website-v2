@@ -3,15 +3,18 @@ import { encodeEmail } from './emailCode.ts'
 const tokens =
   /<!--[\s\S]*?-->|<(script|style|title)\b[\s\S]*?<\/\1>|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g
 const mailto = /\shref="mailto:([^"]+)"/
+const encoded = /\shref="email:([A-Za-z0-9+/=]+)"/
 const address = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g
 
 const unescaped = (value: string): string => value.replace(/&(?:amp|#38);/g, '&')
 
 const protectTag = (tag: string): string =>
-  tag.replace(
-    mailto,
-    (_match, target: string) => ` href="#email" data-email="${encodeEmail(unescaped(target))}"`,
-  )
+  tag
+    .replace(encoded, ' href="#email" data-email="$1"')
+    .replace(
+      mailto,
+      (_match, target: string) => ` href="#email" data-email="${encodeEmail(unescaped(target))}"`,
+    )
 
 const protectText = (text: string): string =>
   text.replace(
