@@ -133,6 +133,39 @@ Upload photos with the colour grading already applied. The website does not grad
 
 `sharp` is deliberately not passed to Payload. With `sharp` configured, Payload re-encodes every WebP and GIF upload. The website does all image resizing at build time.
 
+## Share images
+
+Every page has an automatic share card, the picture that social media and chat apps show for a link. To use your own picture for one page:
+
+1. Upload a JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB. Fill in **Alt** with what the picture shows. Under 600 kB is best, because some chat apps skip larger files.
+2. Open the page in the admin, go to the field below, and choose the picture under **Share image**.
+3. Publish. The website rebuild puts the picture on the page's link. The page itself does not change.
+
+To go back to the automatic card, remove the picture from the field and publish.
+
+| Page | Where the field is |
+| --- | --- |
+| Home, services, tools and data, success stories, publications, news and events | The page under its area > Search and sharing |
+| About, career, departments, partners, team, theory of change | The page under Organization > Search |
+| One service, one legal page | The document > Search and sharing |
+| One success story, publication or event | The document > Search and sharing |
+| One department | The document > Detail page |
+| `/outputs/academic-publications`, `blogs`, `policy-briefs`, `reports` | Publications page > Search and sharing, one field per type |
+| One tool category, `/tools-and-data/<slug>` | Catalog > Tool categories. It has no drafts: saving publishes |
+
+Rules:
+
+- The picture is used exactly as uploaded. No headline is added and nothing is cropped or compressed.
+- A field changes one page. An empty field always means the automatic card: a type or category page does not take over the picture of its parent page.
+- The same picture can be used on several pages.
+- A picture that does not fit is refused when the page is published, with the reason. Drafts accept it.
+- While a picture is in use, its file cannot be replaced and its Alt cannot be emptied. Upload a new picture and choose that one. Deleting the picture empties the field, so the page gets its automatic card at the next publish.
+- "Share image (not used)" in Site settings is an old field the website does not read. It is not the home page's share image.
+
+Social networks keep a copy of the picture. After a change, use their refresh tool, for example the Facebook Sharing Debugger or the LinkedIn Post Inspector.
+
+For developers: `shareImage()` in `src/fields/shareImage.ts` is the field with its rules, and `src/hooks/protectShareImages.ts` protects pictures in use. The hook finds the fields by `custom.shareImage`, so a new page only needs the field.
+
 ## Publishing and website rebuilds
 
 When `WEB_DEPLOY_HOOK_URL` is set, `plugins/rebuildOnPublish.ts` calls it once per request in these cases:
