@@ -135,13 +135,13 @@ Upload photos with the colour grading already applied. The website does not grad
 
 ## Share images
 
-Every page has an automatic share card, the picture that social media and chat apps show for a link. To use your own picture for one page:
+The share image is the picture that social media and chat apps show for the link of a page. It is optional. A page without one sends only its title and description, the home page included. To give one page a picture:
 
 1. Upload a JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB. Fill in **Alt** with what the picture shows. Under 600 kB is best, because some chat apps skip larger files.
 2. Open the page in the admin, go to the field below, and choose the picture under **Share image**.
 3. Publish. The website rebuild puts the picture on the page's link. The page itself does not change.
 
-To go back to the automatic card, remove the picture from the field and publish.
+To go back to a link without a picture, remove the picture from the field and publish.
 
 | Page | Where the field is |
 | --- | --- |
@@ -156,15 +156,19 @@ To go back to the automatic card, remove the picture from the field and publish.
 Rules:
 
 - The picture is used exactly as uploaded. No headline is added and nothing is cropped or compressed.
-- A field changes one page. An empty field always means the automatic card: a type or category page does not take over the picture of its parent page.
+- A field changes one page. An empty field means no picture: nothing replaces it, not the hero of the page, the picture of the home page or of a parent page, or Site settings.
 - The same picture can be used on several pages.
-- A picture that does not fit is refused when the page is published, with the reason. Drafts accept it.
-- While a picture is in use, its file cannot be replaced and its Alt cannot be emptied. Upload a new picture and choose that one. Deleting the picture empties the field, so the page gets its automatic card at the next publish.
-- "Share image (not used)" in Site settings is an old field the website does not read. It is not the home page's share image.
+- The file name must end in `.jpg`, `.jpeg` or `.png` in small letters, like the type of the file, and must not contain `#` or `%`. The website cannot serve other names.
+- A picture that does not fit is refused when the page is published, with the reason at the field. Drafts accept it.
+- Photos from a phone are often stored turned, with a note (EXIF orientation) that tells the viewer to turn them back. They look right on your screen, but social networks may show them on their side, so they are refused, also when they look landscape. Put the photo in a 1200 × 630 design in an image editor, export that, and upload the new file. The CMS never changes your file.
+- While a published page uses a picture as its share image, the file of that picture cannot be replaced and its Alt cannot be emptied. Upload a new picture, choose it on the page and publish. Pictures that only drafts use, or that pages use in other fields, can be replaced as before; drafts are checked when they are published.
+- Deleting the picture empties the field, so the page has no picture from the next publish.
+- Restoring an older version of a page is checked too.
+- "Share image (not used)" in Site settings is an old field the website does not read. It can be empty, and it is not the home page's share image.
 
-Social networks keep a copy of the picture. After a change, use their refresh tool, for example the Facebook Sharing Debugger or the LinkedIn Post Inspector.
+The website decides what it offers, not what an app shows. Apps keep a copy of a link preview, so an old picture can stay visible for days after a change; use their refresh tool, for example the Facebook Sharing Debugger or the LinkedIn Post Inspector. For a page without a picture, some apps show the text only, and some choose a picture from the page themselves.
 
-For developers: `shareImage()` in `src/fields/shareImage.ts` is the field with its rules, and `src/hooks/protectShareImages.ts` protects pictures in use. The hook finds the fields by `custom.shareImage`, so a new page only needs the field.
+For developers: `shareImage()` in `src/fields/shareImage.ts` is the field with its rules, and `src/hooks/protectShareImages.ts` protects pictures in use. The hook finds the fields by `custom.shareImage`, so a new page only needs the field. Payload does not validate a global when one of its versions is restored, so `src/plugins/checkRestoredShareImages.ts` does that. Payload records the stored width and height and ignores the EXIF orientation, so publishing reads the stored file (`src/mediaFile.ts`, from the disk or the Blob URL) and looks for an orientation other than 1 (`src/fields/exifOrientation.ts`). The tests run with `node --test scripts/share-image.test.mjs`. The admin cuts a message at the field after about 100 characters, so keep those short.
 
 ## Publishing and website rebuilds
 
