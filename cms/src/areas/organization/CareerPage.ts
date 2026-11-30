@@ -3,7 +3,7 @@ import type { GlobalConfig } from 'payload'
 import { draftGlobalRead } from '../../access'
 import { draftVersions, globalPreviewOptions } from '../../preview'
 import { icon, link, paragraphs, richText, seo, text, textarea } from '../../fields'
-import { count, responsiveImage, tab } from './fields'
+import { responsiveImage, tab } from './fields'
 
 export const CareerPage: GlobalConfig = {
   slug: 'career-page',
@@ -13,7 +13,8 @@ export const CareerPage: GlobalConfig = {
   admin: {
     ...globalPreviewOptions('/organization/career'),
     group: 'Organization',
-    description: 'Content of /organization/career. The job cards are the Jobs collection.',
+    description:
+      'Content of /organization/career. The job cards and the open roles figure come from the Greenhouse job board.',
   },
   fields: [
     {
@@ -34,10 +35,18 @@ export const CareerPage: GlobalConfig = {
                 description: 'Photo on the right of the hero, with the grading baked in.',
               }),
               icon('icon', { required: true, description: 'Icon next to the open roles figure.' }),
-              count('count', {
+              {
+                name: 'count',
+                type: 'group',
                 label: 'Open roles figure',
-                description: 'Figure and label in the hero.',
-              }),
+                admin: {
+                  description: 'The figure is the number of jobs on the Greenhouse job board.',
+                },
+                fields: [
+                  { name: 'value', type: 'text', required: true, admin: { hidden: true } },
+                  text('label', { required: true }),
+                ],
+              },
               link('action', {
                 required: true,
                 label: 'Hero button',
