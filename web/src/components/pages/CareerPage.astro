@@ -1,15 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import NumberedStepList from '../blocks/NumberedStepList.astro'
+import OpenRoles from '../blocks/OpenRoles.astro'
 import PageHero from '../blocks/PageHero.astro'
-import JobCard from '../cards/JobCard.astro'
 import SectionHeading from '../ui/SectionHeading.astro'
 import { loadCareerPage } from '../../data/career'
 import { defaultLocale } from '../../i18n/config'
 
 const { meta, hero, roles, hiring } = await loadCareerPage(defaultLocale)
-const rowLine =
-  'lg:nth-[3n+1]:before:absolute lg:nth-[3n+1]:before:top-0 lg:nth-[3n+1]:before:left-0 lg:nth-[3n+1]:before:h-px lg:nth-[3n+1]:before:w-[300%] lg:nth-[3n+1]:before:bg-neutral-100'
 ---
 
 <BaseLayout
@@ -32,7 +30,13 @@ const rowLine =
         groups: [
           [
             { kind: 'icon', icon: hero.icon, tone: 'light' },
-            { kind: 'count', value: hero.count.value, label: hero.count.label, tone: 'outline' },
+            {
+              kind: 'count',
+              value: hero.count.value,
+              label: hero.count.label,
+              tone: 'outline',
+              name: 'open-roles',
+            },
           ],
         ],
         action: { href: hero.action.href, label: hero.action.label, icon: 'arrow-down' },
@@ -66,13 +70,9 @@ const rowLine =
           actions={[]}
           class="pt-[192px] pb-16 pl-[19px] lg:pt-[132px] lg:pr-3 lg:pb-6"
         />
-        <ul class="-ml-px grid grid-cols-1 gap-y-5 lg:-mr-px lg:grid-cols-3">
-          {roles.jobs.map((job) => (
-            <li class:list={['relative min-w-0', rowLine]}>
-              <JobCard {...job} locale={defaultLocale} />
-            </li>
-          ))}
-        </ul>
+        <OpenRoles server:defer locale={defaultLocale}>
+          <OpenRoles slot="fallback" locale={defaultLocale} />
+        </OpenRoles>
       </section>
 
       <section class="flex flex-col border-l border-neutral-100 pt-[192px] pb-[120px] lg:flex-row lg:pt-20 lg:pb-10">
@@ -94,3 +94,17 @@ const rowLine =
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  class OpenRoles extends HTMLElement {
+    connectedCallback() {
+      const { count } = this.dataset
+      if (!count) throw new Error('oet-open-roles: missing count')
+      const figure = document.querySelector('[data-figure="open-roles"]')
+      if (!figure) throw new Error('oet-open-roles: missing figure')
+      figure.textContent = count
+    }
+  }
+
+  customElements.define('oet-open-roles', OpenRoles)
+</script>

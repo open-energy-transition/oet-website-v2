@@ -1,28 +1,8 @@
 import type { SvgComponent } from 'astro/types'
 import type { Locale } from '../i18n/config'
-import { findAll, findGlobal, required, richHtml, texts } from '../lib/cms'
+import { findGlobal, required, richHtml, texts } from '../lib/cms'
 import { icon, image } from '../lib/media'
-
-export type JobTheme =
-  | 'finance'
-  | 'people-and-culture'
-  | 'software-engineering'
-  | 'research-and-market-development'
-  | 'modeling-tools-and-data'
-  | 'energy-system-modeling'
-  | 'grid-data'
-  | 'miscellaneous'
-
-export interface Job {
-  title: string
-  location: string
-  languages: string
-  workMode: string
-  employmentType: string
-  href: string
-  newTab: boolean
-  theme: JobTheme
-}
+import { loadOpenRoles } from './openRoles'
 
 export interface HiringStep {
   number: string
@@ -43,9 +23,9 @@ const paragraphContent = (html: string, what: string): string => {
 const stepNumber = (index: number): string => String(index + 1).padStart(2, '0')
 
 export const loadCareerPage = async (locale: Locale) => {
-  const [page, jobs] = await Promise.all([
+  const [page, openRoles] = await Promise.all([
     findGlobal('career-page', locale, 1),
-    findAll('jobs', locale, { depth: 0, sort: 'title' }),
+    loadOpenRoles(),
   ])
   return {
     meta: page.meta,
@@ -57,7 +37,7 @@ export const loadCareerPage = async (locale: Locale) => {
         mobile: image(page.hero.image.mobile, 'career page hero image mobile'),
       },
       icon: icon(page.hero.icon),
-      count: page.hero.count,
+      count: { value: String(openRoles.length), label: page.hero.count.label },
       action: page.hero.action,
     },
     roles: {
@@ -70,16 +50,6 @@ export const loadCareerPage = async (locale: Locale) => {
           `career page roles column ${index + 1}`,
         ),
       ),
-      jobs: jobs.map((job): Job => ({
-        title: job.title,
-        location: job.location,
-        languages: job.languages,
-        workMode: job.workMode,
-        employmentType: job.employmentType,
-        href: job.href,
-        newTab: job.newTab === true,
-        theme: job.theme,
-      })),
     },
     hiring: {
       title: page.hiring.title,
