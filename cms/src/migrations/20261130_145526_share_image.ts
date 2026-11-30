@@ -2,7 +2,8 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "projects" ADD COLUMN "share_image_id" integer;
+   ALTER TABLE "site_settings" ALTER COLUMN "share_image_id" DROP NOT NULL;
+  ALTER TABLE "projects" ADD COLUMN "share_image_id" integer;
   ALTER TABLE "_projects_v" ADD COLUMN "version_share_image_id" integer;
   ALTER TABLE "publications" ADD COLUMN "share_image_id" integer;
   ALTER TABLE "_publications_v" ADD COLUMN "version_share_image_id" integer;
@@ -276,6 +277,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP INDEX "_career_page_v_version_meta_version_meta_share_image_idx";
   DROP INDEX "theory_of_change_page_meta_meta_share_image_idx";
   DROP INDEX "_theory_of_change_page_v_version_meta_version_meta_share_idx";
+  ALTER TABLE "site_settings" ALTER COLUMN "share_image_id" SET NOT NULL;
   ALTER TABLE "projects" DROP COLUMN "share_image_id";
   ALTER TABLE "_projects_v" DROP COLUMN "version_share_image_id";
   ALTER TABLE "publications" DROP COLUMN "share_image_id";

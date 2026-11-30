@@ -55,10 +55,10 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             defaultSeo(),
             image('shareImage', {
-              required: true,
+              required: false,
               label: 'Share image (not used)',
               description:
-                'The website does not use this picture. Every page has an automatic share card. To replace the card of a page, use Share image on that page; for the home page, in Home page > Search and sharing.',
+                'Not needed: the website does not use this picture, and it is not a default for pages without a share image. To give a link a picture, use Share image on that page; for the home page, in Home page > Search and sharing.',
             }),
           ],
         },

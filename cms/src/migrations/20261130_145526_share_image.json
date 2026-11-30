@@ -27540,7 +27540,7 @@
           "name": "share_image_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "google_tag_manager_id": {
           "name": "google_tag_manager_id",
@@ -48524,6 +48524,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "8168c83d-8b2a-4010-83fc-303b95aa27dd",
+  "id": "d31cc121-d4d9-4d15-8ab2-b3f113c3c1be",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

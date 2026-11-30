@@ -459,7 +459,7 @@ export interface Project {
    */
   ctaService: number | Service;
   /**
-   * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImage?: (number | null) | Media;
   /**
@@ -717,7 +717,7 @@ export interface ToolCategory {
    */
   tone: 'brand' | 'brand-700' | 'neutral-900' | 'neutral-700' | 'brand-900';
   /**
-   * For the page of this category, /tools-and-data/<slug>, only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For the page of this category, /tools-and-data/<slug>, only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImage?: (number | null) | Media;
   /**
@@ -1239,7 +1239,7 @@ export interface Service {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -1380,7 +1380,7 @@ export interface Department {
    */
   detail?: {
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
     /**
@@ -2202,7 +2202,7 @@ export interface Publication {
    */
   ctaService: number | Service;
   /**
-   * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImage?: (number | null) | Media;
   updatedAt: string;
@@ -2453,7 +2453,7 @@ export interface Event {
       }[]
     | null;
   /**
-   * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImage?: (number | null) | Media;
   updatedAt: string;
@@ -2532,7 +2532,7 @@ export interface Page {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4029,7 +4029,7 @@ export interface HomePage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4235,9 +4235,9 @@ export interface SiteSetting {
     description: string;
   };
   /**
-   * The website does not use this picture. Every page has an automatic share card. To replace the card of a page, use Share image on that page; for the home page, in Home page > Search and sharing.
+   * Not needed: the website does not use this picture, and it is not a default for pages without a share image. To give a link a picture, use Share image on that page; for the home page, in Home page > Search and sharing.
    */
-  shareImage: number | Media;
+  shareImage?: (number | null) | Media;
   /**
    * Profiles of the organisation, shown as icons in the footer in this order and listed in the structured data.
    */
@@ -4347,7 +4347,7 @@ export interface SuccessStoriesPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4421,24 +4421,24 @@ export interface PublicationsPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
   /**
-   * For /outputs/academic-publications only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For /outputs/academic-publications only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImageAcademic?: (number | null) | Media;
   /**
-   * For /outputs/blogs only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For /outputs/blogs only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImageBlogs?: (number | null) | Media;
   /**
-   * For /outputs/policy-briefs only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For /outputs/policy-briefs only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImagePolicyBriefs?: (number | null) | Media;
   /**
-   * For /outputs/reports only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+   * For /outputs/reports only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
    */
   shareImageReports?: (number | null) | Media;
   _status?: ('draft' | 'published') | null;
@@ -4594,7 +4594,7 @@ export interface ServicesPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4661,7 +4661,7 @@ export interface ToolsPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4737,7 +4737,7 @@ export interface NewsEventsPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -4898,7 +4898,7 @@ export interface AboutPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -5061,7 +5061,7 @@ export interface DepartmentsPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -5301,7 +5301,7 @@ export interface TeamPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -5476,7 +5476,7 @@ export interface PartnersPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -5790,7 +5790,7 @@ export interface CareerPage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
@@ -6016,7 +6016,7 @@ export interface TheoryOfChangePage {
      */
     description: string;
     /**
-     * For this page only. Optional. Replaces the automatic share card on social media and in chat apps. The picture is used exactly as uploaded, without headline or crop, and the page itself does not change. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text. Leave empty for the automatic card.
+     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
      */
     shareImage?: (number | null) | Media;
   };
