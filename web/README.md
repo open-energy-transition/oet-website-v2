@@ -24,13 +24,13 @@ Two pages are available only in development, `/dev/shared` and `/dev/shell`. The
 
 `astro.config.mjs` loads `.env`. Every variable is required where it is used, and a missing or invalid value fails the build.
 
-| Variable | Used for |
-| --- | --- |
-| `PAYLOAD_URL` | Base URL of the CMS. Used for content, the media download and redirects |
-| `SITE_URL` | Public origin of the site. Used for canonical URLs, hreflang, the sitemap and Open Graph URLs, and to tell internal links from external ones |
-| `SITE_INDEXING` | `on` or `off`. `off` adds `noindex` to every page and serves a `robots.txt` that disallows everything. Use `off` everywhere except the real production domain |
-| `PREVIEW_SECRET` | Secret that `/preview/*` requests must carry. Must equal `PREVIEW_SECRET` in the CMS |
-| `PAYLOAD_PREVIEW_API_KEY` | API key of a CMS user with the `preview` role. Used only by `/preview/*` to read drafts |
+| Variable                  | Used for                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PAYLOAD_URL`             | Base URL of the CMS. Used for content, the media download and redirects                                                                                       |
+| `SITE_URL`                | Public origin of the site. Used for canonical URLs, hreflang, the sitemap and Open Graph URLs, and to tell internal links from external ones                  |
+| `SITE_INDEXING`           | `on` or `off`. `off` adds `noindex` to every page and serves a `robots.txt` that disallows everything. Use `off` everywhere except the real production domain |
+| `PREVIEW_SECRET`          | Secret that `/preview/*` requests must carry. Must equal `PREVIEW_SECRET` in the CMS                                                                          |
+| `PAYLOAD_PREVIEW_API_KEY` | API key of a CMS user with the `preview` role. Used only by `/preview/*` to read drafts                                                                       |
 
 ## How content gets in
 
@@ -55,33 +55,34 @@ After the build, `scripts/prune-unused-assets.mjs` removes generated images that
 
 ### Share cards
 
-Every public page gets its own 1200 × 630 JPEG for Open Graph and Twitter, with the page's picture and its visible headline (`h1`). Pages without a picture, the legal pages, use the OET background.
+Every public page gets its own 1200 × 630 JPEG for Open Graph and Twitter, with the page's picture and its visible headline (`h1`). The publication type pages and the tool category pages share one headline and picture, so their cards also show the active tab as a label. Event cards show the whole poster instead of a crop. Pages without a picture, the legal pages, use the OET background.
 
-- Each page component passes `share={{ headline, image, type }}` to `layouts/BaseLayout.astro`. `headline` is required. `image: null` selects the OET background.
-- `src/lib/shareImage.ts` asks `astro:assets` for the card, and `BaseLayout` writes the absolute URL (from `SITE_URL`), type, size and alt text. `/preview/*` pages have no share image.
+- Each page component passes `share={{ headline, label, picture, type }}` to `layouts/BaseLayout.astro`. `label` is the text above the headline, or `null`. `picture` is `{ image, fit }`: `cover` fills the picture area and crops, `contain` shows the whole picture on the OET background. `picture: null` shows only the background.
+- `src/lib/shareImage.ts` asks `astro:assets` for the card, and `BaseLayout` writes the absolute URL, type, size and alt text. `/preview/*` pages have no share image.
+- `src/lib/shareOrigin.ts` chooses the host of the image URL: the running server in `pnpm dev`, `VERCEL_URL` on a Vercel preview deployment, and `SITE_URL` everywhere else. `canonical` and `og:url` always use `SITE_URL`.
 - `src/lib/shareImageService.ts` is the Astro image service. It draws cards and passes every other image to Astro's Sharp service. The card text is only accepted from the URL in development, so the deployed `/_image` endpoint cannot draw arbitrary text.
-- Files go to `_astro/` under a hash of the picture, the headline and the template, and are reused from Astro's build cache. A new headline, picture or template gives a new URL.
-- A picture that cannot be read, an empty headline or a headline that does not fit at the smallest size fails the build.
+- Files go to `_astro/` under a hash of the picture, the label, the headline and the template, and are reused from Astro's build cache. A new headline, picture or template gives a new URL.
+- A picture that cannot be read, an empty headline or label, and text that does not fit, fail the build.
 
 To change the design, edit these files. No page needs to change:
 
-| File | What |
-| --- | --- |
-| `src/assets/share/background.svg` | Background for pages without a picture, drawn in the picture area (640 × 630) |
-| `src/assets/share/overlay.svg` | Panel, gradient and brand blocks over the picture (1200 × 630). Use shapes only; text in the SVG has no font |
-| `src/assets/share/PlusJakartaSans-Medium.ttf` | Headline font (SIL Open Font License) |
-| `src/lib/shareCard.ts` | Positions, font sizes, line height and colours |
+| File                                          | What                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `src/assets/share/background.svg`             | Background for pages without a picture and behind event posters, drawn in the picture area (640 × 630)       |
+| `src/assets/share/overlay.svg`                | Panel, gradient and brand blocks over the picture (1200 × 630). Use shapes only; text in the SVG has no font |
+| `src/assets/share/PlusJakartaSans-Medium.ttf` | Font of the headline and the label (SIL Open Font License)                                                   |
+| `src/lib/shareCard.ts`                        | Positions, font sizes, line height and colours                                                               |
 
 The current design is provisional, until the final thumbnail design is supplied.
 
-To check the cards, build, serve the result and run the check. It reads the sitemap, compares every page's metadata and image with its visible headline, and writes each card as a PNG:
+To check the cards, build, serve the result and run the check. It reads the sitemap, compares every page's metadata and image with its visible headline and active tab, fails when two pages have the same card, and writes each card as a PNG. The last argument is the host that `og:image` should have: `SITE_URL` of that build.
 
 ```bash
 node scripts/serve-dist.mjs dist/client 4399 0
-node scripts/check-share-cards.mjs http://localhost:4399 <output directory>
+node scripts/check-share-cards.mjs http://localhost:4399 <output directory> <SITE_URL>
 ```
 
-In `pnpm dev`, open the `og:image` URL of a page to see its card.
+In `pnpm dev`, open the `og:image` URL of a page to see its card. On a Vercel preview, the same URL works in a browser that is logged in to Vercel, and the Vercel Toolbar has an Open Graph panel. Social networks cannot read a protected preview.
 
 ### Redirects
 
@@ -110,14 +111,14 @@ To check: open a draft's Preview from the admin; the draft content should appear
 
 ## Commands
 
-| Command | What | Needs the CMS |
-| --- | --- | --- |
-| `pnpm dev` | Dev server on port 4321 | yes |
-| `pnpm build` | Production build into `dist/` and `.vercel/output/` | yes |
-| `pnpm check` | `astro check` (types and templates) | no |
-| `pnpm format` | Prettier with the Astro and Tailwind plugins | no |
-| `node --test scripts/cms-redirects.test.mjs` | Redirect validation tests | no |
-| `node --test scripts/share-card.test.mjs` | Share card tests | no |
+| Command                                      | What                                                | Needs the CMS |
+| -------------------------------------------- | --------------------------------------------------- | ------------- |
+| `pnpm dev`                                   | Dev server on port 4321                             | yes           |
+| `pnpm build`                                 | Production build into `dist/` and `.vercel/output/` | yes           |
+| `pnpm check`                                 | `astro check` (types and templates)                 | no            |
+| `pnpm format`                                | Prettier with the Astro and Tailwind plugins        | no            |
+| `node --test scripts/cms-redirects.test.mjs` | Redirect validation tests                           | no            |
+| `node --test scripts/share-card.test.mjs`    | Share card tests                                    | no            |
 
 On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a symlink) unless Developer Mode is on. Prerendering has already completed by then. To produce a full build, enable Developer Mode or build in a `node:22` container.
 
@@ -130,14 +131,14 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 
 `scripts/` also holds the audit tools used during the redesign. They run against a built site or an origin; most print their usage when started without arguments:
 
-| Script | What |
-| --- | --- |
-| `sweep.mjs` | Loads every built route in Chromium and reports broken links, images and console errors |
-| `lighthouse.mjs`, `lighthouse-a11y.mjs` | Lighthouse performance and accessibility runs over representative routes |
-| `keyboard-check.mjs`, `modes-check.mjs`, `cross-browser.mjs` | Keyboard navigation, reduced motion and print, and Chromium/Firefox/WebKit checks |
-| `snapshot-all.mjs`, `compare-snapshots.mjs`, `compare-content.mjs` | Screenshot and content comparisons between two builds |
-| `check-share-cards.mjs` | Checks the share card and its metadata on every page in the sitemap |
-| `serve-dist.mjs` | Static server for `dist/client` with optional added latency |
+| Script                                                             | What                                                                                    |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `sweep.mjs`                                                        | Loads every built route in Chromium and reports broken links, images and console errors |
+| `lighthouse.mjs`, `lighthouse-a11y.mjs`                            | Lighthouse performance and accessibility runs over representative routes                |
+| `keyboard-check.mjs`, `modes-check.mjs`, `cross-browser.mjs`       | Keyboard navigation, reduced motion and print, and Chromium/Firefox/WebKit checks       |
+| `snapshot-all.mjs`, `compare-snapshots.mjs`, `compare-content.mjs` | Screenshot and content comparisons between two builds                                   |
+| `check-share-cards.mjs`                                            | Checks the share card and its metadata on every page in the sitemap                     |
+| `serve-dist.mjs`                                                   | Static server for `dist/client` with optional added latency                             |
 
 They use Playwright: run `pnpm exec playwright install chromium` once.
 
@@ -147,14 +148,14 @@ Vercel project with **root directory** `web` and Node.js 22. `vercel.json` sets 
 
 Environment variables, for both Production and Preview environments:
 
-| Variable | Value |
-| --- | --- |
-| `ENABLE_EXPERIMENTAL_COREPACK` | `1` |
-| `PAYLOAD_URL` | URL of the CMS deployment |
-| `SITE_URL` | URL of this site. On staging, the `vercel.app` URL; at launch, the real domain |
-| `SITE_INDEXING` | `off` on staging; `on` only on the production domain |
-| `PREVIEW_SECRET` | same value as in the CMS |
-| `PAYLOAD_PREVIEW_API_KEY` | key of the CMS preview user |
+| Variable                       | Value                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `ENABLE_EXPERIMENTAL_COREPACK` | `1`                                                                            |
+| `PAYLOAD_URL`                  | URL of the CMS deployment                                                      |
+| `SITE_URL`                     | URL of this site. On staging, the `vercel.app` URL; at launch, the real domain |
+| `SITE_INDEXING`                | `off` on staging; `on` only on the production domain                           |
+| `PREVIEW_SECRET`               | same value as in the CMS                                                       |
+| `PAYLOAD_PREVIEW_API_KEY`      | key of the CMS preview user                                                    |
 
 Then connect the CMS:
 
