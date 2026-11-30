@@ -16,7 +16,9 @@ import {
   type Doc,
 } from '../lib/cms'
 import { facet, type PageSize } from '../lib/listing'
-import { altOf, icon, image } from '../lib/media'
+import { altOf, icon, image, shareOverride } from '../lib/media'
+import type { ShareOverride } from '../lib/shareOverride'
+import { pageMeta } from './meta'
 import {
   articleHtml,
   ctaContent,
@@ -76,7 +78,15 @@ export interface Publication {
   frame: FrameTone
   facets: Record<'region' | 'service' | 'product' | 'tag', string>
   isoDate: string
+  shareImage: ShareOverride | null
   detail: PublicationDetail
+}
+
+interface PublicationTypeTab {
+  type: PublicationTypeId
+  label: string
+  href: string
+  shareImage: ShareOverride | null
 }
 
 type PublicationDoc = Doc<'publications'>
@@ -152,6 +162,7 @@ const publication = (
       ),
     },
     isoDate: draftRequired(doc.date, `${what} date`, (value) => value, ''),
+    shareImage: shareOverride(doc.shareImage, what),
     detail: {
       highlight: draftText(doc.highlight, `${what} highlight`),
       authorNames: draftList(doc.authors, `${what} authors`).map((author) =>
@@ -211,7 +222,7 @@ export const loadPublicationsPage = async (locale: Locale) => {
   const { tabs } = page.listing
   const anchor = `#${listingId}`
   return {
-    meta: { title: page.meta.title, description: page.meta.description },
+    meta: pageMeta(page.meta, 'publications page'),
     hero: {
       title: page.hero.title,
       links: [chips.academic, chips.blogs, chips.policyBriefs, chips.reports].map((label) => ({
@@ -227,11 +238,31 @@ export const loadPublicationsPage = async (locale: Locale) => {
       id: listingId,
       title: page.listing.title,
       typeTabs: [
-        { type: 'academic', label: tabs.academic, href: routes.academicPublications },
-        { type: 'blogs', label: tabs.blogs, href: routes.blogs },
-        { type: 'policy-briefs', label: tabs.policyBriefs, href: routes.policyBriefs },
-        { type: 'reports', label: tabs.reports, href: routes.reports },
-      ] satisfies { type: PublicationTypeId; label: string; href: string }[],
+        {
+          type: 'academic',
+          label: tabs.academic,
+          href: routes.academicPublications,
+          shareImage: shareOverride(page.shareImageAcademic, 'academic publications page'),
+        },
+        {
+          type: 'blogs',
+          label: tabs.blogs,
+          href: routes.blogs,
+          shareImage: shareOverride(page.shareImageBlogs, 'blogs page'),
+        },
+        {
+          type: 'policy-briefs',
+          label: tabs.policyBriefs,
+          href: routes.policyBriefs,
+          shareImage: shareOverride(page.shareImagePolicyBriefs, 'policy briefs page'),
+        },
+        {
+          type: 'reports',
+          label: tabs.reports,
+          href: routes.reports,
+          shareImage: shareOverride(page.shareImageReports, 'reports page'),
+        },
+      ] satisfies PublicationTypeTab[],
       pageSize: { desktop: 9, mobile: 5 } satisfies PageSize,
       items,
     },

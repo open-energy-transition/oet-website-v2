@@ -2,11 +2,13 @@ import type { ImageMetadata } from 'astro'
 import { getImage } from 'astro:assets'
 import background from '../assets/share/background.svg'
 import { shareCardSize, shareCardVersion, type ShareCardFit } from './shareCard'
+import { overrideImage, type ShareOverride } from './shareOverride'
 
 export interface ShareCard {
   headline: string
   label: string | null
   picture: { image: ImageMetadata; fit: ShareCardFit } | null
+  override: ShareOverride | null
 }
 
 const collapse = (text: string, what: string) => {
@@ -15,7 +17,11 @@ const collapse = (text: string, what: string) => {
   return collapsed
 }
 
-export const shareImage = async ({ headline, label, picture }: ShareCard, origin: string) => {
+export const shareImage = async (
+  { headline, label, picture, override }: ShareCard,
+  origin: string,
+) => {
+  if (override !== null) return overrideImage(override, origin)
   const cardHeadline = collapse(headline, 'headline')
   const cardLabel = label === null ? undefined : collapse(label, 'label')
   const { src } = await getImage({

@@ -24,6 +24,7 @@ const [{ meta, hero, heading: departmentsHeading }, departments] = await Promise
     headline: hero.title,
     label: null,
     picture: { image: hero.image.desktop, fit: 'cover' },
+    override: meta.shareImage,
     type: 'website',
   }}
   headerTheme="dark"

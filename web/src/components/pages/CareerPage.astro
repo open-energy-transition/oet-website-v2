@@ -17,6 +17,7 @@ const { meta, hero, roles, hiring } = await loadCareerPage(defaultLocale)
     headline: hero.title,
     label: null,
     picture: { image: hero.image.desktop, fit: 'cover' },
+    override: meta.shareImage,
     type: 'website',
   }}
   headerTheme="dark"

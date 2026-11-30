@@ -16,8 +16,10 @@ import {
   type GlobalDoc,
 } from '../lib/cms'
 import { facet, type PageSize } from '../lib/listing'
-import { altOf, image, optionalImage } from '../lib/media'
+import { altOf, image, optionalImage, shareOverride } from '../lib/media'
 import { logoBox, logoFits } from '../lib/logoSize'
+import type { ShareOverride } from '../lib/shareOverride'
+import { pageMeta } from './meta'
 import {
   articleHtml,
   ctaContent,
@@ -76,6 +78,7 @@ export interface Project {
   partnerLink: PartnerLink | null
   facets: Record<'status' | 'region' | 'service' | 'product' | 'tag', string>
   date: string
+  shareImage: ShareOverride | null
   detail: ProjectDetail
 }
 
@@ -163,6 +166,7 @@ const project = (
       ),
     },
     date: draftDate(doc.startDate, `${what} start date`, (value) => value),
+    shareImage: shareOverride(doc.shareImage, what),
     detail: {
       highlights: optionalTexts(doc.highlights),
       tools: required(doc.tools, `${what} tools`).map(
@@ -248,7 +252,7 @@ export const loadSuccessStories = async (locale: Locale) => {
     findGlobal('success-stories-page', locale, 2),
   ])
   return {
-    meta: { title: page.meta.title, description: page.meta.description },
+    meta: pageMeta(page.meta, 'success stories page'),
     hero: {
       title: page.hero.title,
       links: [{ label: page.hero.linkLabel, href: `#${listingId}` }],

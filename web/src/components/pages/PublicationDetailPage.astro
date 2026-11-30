@@ -56,6 +56,7 @@ const tocItems = blocks.flatMap((block) => block.items)
     headline: publication.title,
     label: null,
     picture: { image: publication.detail.hero, fit: 'cover' },
+    override: publication.shareImage,
     type: 'article',
   }}
   headerTheme="dark"

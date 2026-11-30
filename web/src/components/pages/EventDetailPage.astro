@@ -87,6 +87,7 @@ const thumbnailLabel = (position: number, total: number) =>
     headline: event.title,
     label: null,
     picture: { image: event.poster.image, fit: 'contain' },
+    override: event.shareImage,
     type: 'article',
   }}
   headerTheme="dark"

@@ -1,6 +1,7 @@
 import type { Locale } from '../i18n/config'
 import { findGlobal, required, texts, type GlobalDoc } from '../lib/cms'
 import { image, optionalImage } from '../lib/media'
+import { pageMeta } from './meta'
 
 export type OutcomeIcon = 'medical-star' | 'employees' | 'referral-alt' | 'book-open-reader'
 export type OutcomeTone = 'brand-400' | 'brand-500' | 'brand-800' | 'brand-900'
@@ -32,7 +33,7 @@ const toCaption = (caption: Caption, what: string): SceneCaption => {
 export const loadTheoryPage = async (locale: Locale) => {
   const page = await findGlobal('theory-of-change-page', locale, 1)
   return {
-    meta: page.meta,
+    meta: pageMeta(page.meta, 'theory of change page'),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'theory of change hero lead'),

@@ -71,6 +71,7 @@ const hrefFor = (page: number) => `?page=${page}#${intro.id}`
     headline: hero.title,
     label: active ? active.tabLabel : null,
     picture: { image: hero.image.desktop, fit: 'cover' },
+    override: active ? active.shareImage : meta.shareImage,
     type: 'website',
   }}
   headerTheme="dark"

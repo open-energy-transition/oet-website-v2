@@ -80,6 +80,7 @@ const grid =
     headline: hero.title,
     label: activeTab ? activeTab.label : null,
     picture: { image: hero.image.desktop, fit: 'cover' },
+    override: activeTab ? activeTab.shareImage : meta.shareImage,
     type: 'website',
   }}
   headerTheme="dark"
