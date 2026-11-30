@@ -12,7 +12,7 @@ const en = {
   'nav.legal': 'Legal',
   'nav.skip': 'Skip to main content',
   'notFound.title': 'Page not found',
-  'notFound.description': 'Check the address or return to the homepage to find what you need.',
+  'notFound.description': 'The address may have changed, or the page no longer exists.',
   'notFound.home': 'Back to homepage',
   'footer.navigation': 'Footer',
   'footer.social': 'Open Energy Transition on social media',
