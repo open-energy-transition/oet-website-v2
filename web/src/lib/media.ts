@@ -7,7 +7,7 @@ import { inPreview, markMissing } from './preview'
 
 type MediaRef = number | Media | null | undefined
 
-const files = import.meta.glob<ImageMetadata>('../assets/cms/*.{jpg,jpeg,png,webp,avif,gif}', {
+const files = import.meta.glob<ImageMetadata>('../assets/cms/*.{jpg,jpeg,png,webp,avif,gif,svg}', {
   eager: true,
   import: 'default',
 })
@@ -17,7 +17,7 @@ const icons = import.meta.glob<SvgComponent>('../icons/*.svg', {
   import: 'default',
 })
 
-const formats = ['jpeg', 'jpg', 'png', 'webp', 'gif', 'avif'] as const
+const formats = ['jpeg', 'jpg', 'png', 'webp', 'gif', 'avif', 'svg'] as const
 
 const isFormat = (value: string): value is (typeof formats)[number] =>
   formats.some((format) => format === value)
@@ -26,7 +26,7 @@ const cmsImage = (doc: Media, what: string): ImageMetadata => {
   const base = import.meta.env.PAYLOAD_URL
   if (!base) throw new Error('PAYLOAD_URL is not set')
   const url = required(doc.url, `${what} url`)
-  const format = required(doc.mimeType, `${what} type`).replace(/^image\//, '')
+  const format = required(doc.mimeType, `${what} type`).replace(/^image\/|\+xml$/g, '')
   if (!isFormat(format)) throw new Error(`${what}: ${doc.mimeType} is not an image format`)
   return {
     src: new URL(url, base).href,
