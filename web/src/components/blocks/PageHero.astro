@@ -198,10 +198,11 @@ const titleSizesMobile: Record<Common['titleSizeMobile'], string> = {
 }
 
 const screenHeight = 'h-[800px] lg:h-[clamp(560px,calc(100svh_-_40px),780px)]'
+const photoHeight = 'h-[800px] lg:h-[clamp(max(560px,38vw),calc(100svh_-_40px),max(780px,41vw))]'
 const leftHeight =
   person === null ? 'min-h-[573px] lg:min-h-[553px]' : 'min-h-[676px] lg:min-h-[553px]'
 const heights: Record<Layout, string> = {
-  'photo-centered': screenHeight,
+  'photo-centered': photoHeight,
   'centered-dark': screenHeight,
   'map-bottom-left': screenHeight,
   listing: screenHeight,
@@ -269,7 +270,10 @@ const blockStyle = (block: Block, anchor: 'top' | 'bottom') =>
         loading="eager"
         fetchpriority="high"
         decoding="async"
-        class="absolute inset-0 -z-20 size-full object-cover"
+        class:list={[
+          'absolute inset-0 -z-20 size-full object-cover',
+          layout === 'photo-centered' && 'lg:object-[50%_60%] min-[1600px]:object-[50%_70%]',
+        ]}
       />
     </picture>
     <div class="absolute inset-0 -z-10 hidden lg:block" aria-hidden="true">
