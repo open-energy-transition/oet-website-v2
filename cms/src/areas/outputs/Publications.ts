@@ -2,7 +2,17 @@ import type { Block, CollectionConfig } from 'payload'
 
 import { publishedRead } from '../../access'
 import { always, draftVersions, previewOptions } from '../../preview'
-import { href, icon, image, plainText, richText, slug, text, textarea } from '../../fields'
+import {
+  href,
+  icon,
+  image,
+  plainText,
+  richText,
+  shareImage,
+  slug,
+  text,
+  textarea,
+} from '../../fields'
 import {
   cardAppearance,
   checkbox,
@@ -227,6 +237,9 @@ export const Publications: CollectionConfig = {
           },
         ]),
         tab('Call to action', serviceCta('publication')),
+        tab('Search and sharing', [
+          shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
+        ]),
       ],
     },
   ],

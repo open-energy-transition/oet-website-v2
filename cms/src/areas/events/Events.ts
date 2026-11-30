@@ -2,7 +2,17 @@ import type { Block, CollectionConfig } from 'payload'
 
 import { publishedRead } from '../../access'
 import { always, draftVersions, previewOptions } from '../../preview'
-import { href, image, plainText, richText, select, slug, text, textarea } from '../../fields'
+import {
+  href,
+  image,
+  plainText,
+  richText,
+  select,
+  shareImage,
+  slug,
+  text,
+  textarea,
+} from '../../fields'
 import { checkbox, dateTime, filled } from './fields'
 
 export const posterFits = ['cover', 'contain'] as const
@@ -357,6 +367,12 @@ export const Events: CollectionConfig = {
               },
               fields: [image('image', { required: true, label: 'Image' })],
             },
+          ],
+        },
+        {
+          label: 'Search and sharing',
+          fields: [
+            shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
           ],
         },
       ],
