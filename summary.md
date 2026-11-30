@@ -1,7 +1,5 @@
 # OET website: technical overview
 
-As of 30 November 2026
-
 ## Summary
 
 The new OET website is built and deployed, but it has not replaced the old one. [www.openenergytransition.org](https://www.openenergytransition.org) still serves the old site, and the new one is at [oet-web.vercel.app](https://oet-web.vercel.app) with indexing off.
