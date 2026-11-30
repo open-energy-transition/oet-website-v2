@@ -20,6 +20,12 @@ test('keeps an address that the CMS already encoded', () => {
   assert.deepEqual(codes(html).map(decodeEmail), ['a.b@oet.org'])
 })
 
+test('encodes characters outside Latin-1', () => {
+  const target = 'łukasz@oet.org?subject=Hi – there'
+  assert.equal(decodeEmail(encodeEmail(target)), target)
+  assert.equal(encodeEmail('a.b@oet.org'), btoa('gro.teo@b.a'))
+})
+
 test('hides addresses in text and keeps a full stop after them', () => {
   const html = protectEmails('<p>Write to a.b@oet.org.</p>')
   assert.ok(!html.includes('@'))
