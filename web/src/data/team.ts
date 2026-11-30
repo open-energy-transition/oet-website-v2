@@ -61,9 +61,43 @@ const listingId = 'team'
 const seniorLeadershipGroup = 'senior-leadership'
 const sortValues: SortValue[] = ['a-z', 'z-a']
 
-const box = ({ x, y, width, height }: PortraitBox): PortraitBox => ({ x, y, width, height })
+type Filled<Value> = Exclude<Value, null | undefined>
 
-const toMember = (doc: Doc<'team-members'>, seniorLeadershipLabel: string): TeamMember => {
+const standard = {
+  desktop: { x: 16, y: 0, width: 248, height: 248 },
+  mobile: { x: 21, y: 0, width: 290, height: 290 },
+  kind: 'photo',
+  rotation: 0,
+  glow: 'center',
+} as const
+
+const filled = <Value>(value: Value): value is Filled<Value> =>
+  value !== null && value !== undefined && value !== ''
+
+const chosen = <Value>(value: Value, standardValue: Filled<Value>): Filled<Value> =>
+  filled(value) ? value : standardValue
+
+const box = (
+  doc: Doc<'team-members'>['portraitDesktop'],
+  standardBox: PortraitBox,
+  what: string,
+): PortraitBox => {
+  if (doc === undefined || !Object.values(doc).some(filled)) return standardBox
+  return {
+    x: required(doc.x, `${what} left`),
+    y: required(doc.y, `${what} top`),
+    width: required(doc.width, `${what} width`),
+    height: required(doc.height, `${what} height`),
+  }
+}
+
+const orderOf = (doc: Doc<'team-members'>) => required(doc.order, `order of ${doc.name}`)
+
+const toMember = (
+  doc: Doc<'team-members'>,
+  seniorLeadershipLabel: string,
+  locale: Locale,
+): TeamMember => {
   const departments = required(doc.departments, `departments of ${doc.name}`).map(
     (department) => resolved(department, `department of ${doc.name}`).teamLabel,
   )
@@ -72,18 +106,18 @@ const toMember = (doc: Doc<'team-members'>, seniorLeadershipLabel: string): Team
     role: doc.role,
     portrait: {
       image: image(doc.portrait, `portrait of ${doc.name}`),
-      kind: doc.portraitKind,
-      desktop: box(doc.portraitDesktop),
-      mobile: box(doc.portraitMobile),
-      rotate: doc.portraitRotation,
+      kind: chosen(doc.portraitKind, standard.kind),
+      desktop: box(doc.portraitDesktop, standard.desktop, `desktop box of ${doc.name}`),
+      mobile: box(doc.portraitMobile, standard.mobile, `mobile box of ${doc.name}`),
+      rotate: chosen(doc.portraitRotation, standard.rotation),
     },
-    glow: doc.glow,
+    glow: chosen(doc.glow, standard.glow),
     links: required(doc.socialLinks, `social links of ${doc.name}`).map(({ kind, href }) => ({
       kind,
       href,
     })),
     profile: {
-      label: doc.profileLabel,
+      label: filled(doc.profileLabel) ? doc.profileLabel : t(locale, 'team.profile.read'),
       education: required(doc.education, `education of ${doc.name}`).map(({ degree, kind }) => ({
         degree,
         kind,
@@ -109,7 +143,7 @@ export const loadTeamPage = async (locale: Locale) => {
   const { seniorLeadershipLabel } = page.listing
   const heads = members
     .filter((member) => member.seniorLeadership === true)
-    .sort((a, b) => a.order - b.order)
+    .sort((a, b) => orderOf(a) - orderOf(b))
   const rank = (member: Doc<'team-members'>) =>
     member.seniorLeadership === true ? heads.indexOf(member) : heads.length
   const selectedId = resolved(page.globe.selectedCountry, 'team page selected country').id
@@ -192,7 +226,7 @@ export const loadTeamPage = async (locale: Locale) => {
           a.lastName.localeCompare(b.lastName, locale, { sensitivity: 'base' }),
       )
       .map((member) => ({
-        card: toMember(member, seniorLeadershipLabel),
+        card: toMember(member, seniorLeadershipLabel, locale),
         rank: rank(member),
         sortName: member.lastName,
         group: facet([

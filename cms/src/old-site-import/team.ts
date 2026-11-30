@@ -74,7 +74,10 @@ export const migrateTeam = async (payload: Payload, legacy: LegacyStaffMember[])
     if (!doc) throw new Error(`Department "${departmentNames[legacyName]}" does not exist`)
     return doc.id
   }
-  let nextOrder = Math.max(0, ...current.docs.map((doc) => doc.order)) + 1
+  const orders = current.docs.flatMap(({ order }) =>
+    order === null || order === undefined ? [] : [order],
+  )
+  let nextOrder = Math.max(0, ...orders) + 1
 
   const missing = legacy
     .filter((member) => !known.has(normalise(fullName(member))))

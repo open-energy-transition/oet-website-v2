@@ -1642,9 +1642,9 @@ export interface TeamMember {
       }[]
     | null;
   /**
-   * Text of the button at the bottom of the team card that opens the profile. The design shortens it to "Read" on some cards.
+   * Text of the button at the bottom of the team card that opens the profile. Empty: "Read Profile". The design shortens it to "Read" on some cards.
    */
-  profileLabel: string;
+  profileLabel?: string | null;
   /**
    * Lines under the name in the profile, in this order.
    */
@@ -1682,35 +1682,35 @@ export interface TeamMember {
    */
   portrait: number | Media;
   /**
-   * Offset and size inside the 280 px frame.
+   * Offset and size inside the 280 px frame. Empty: 16, 0, 248, 248.
    */
-  portraitDesktop: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
+  portraitDesktop?: {
+    x?: number | null;
+    y?: number | null;
+    width?: number | null;
+    height?: number | null;
   };
   /**
-   * Offset and size inside the 332 px frame.
+   * Offset and size inside the 332 px frame. Empty: 21, 0, 290, 290.
    */
-  portraitMobile: {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
+  portraitMobile?: {
+    x?: number | null;
+    y?: number | null;
+    width?: number | null;
+    height?: number | null;
   };
   /**
-   * Cut-outs sit on the glow as they are. Photos on a white background are multiplied onto the card so the white disappears.
+   * Cut-outs sit on the glow as they are. Photos on a white background are multiplied onto the card so the white disappears. Empty: photo on white.
    */
-  portraitKind: 'cut-out' | 'photo';
+  portraitKind?: ('cut-out' | 'photo') | null;
   /**
-   * Clockwise. 0 for an upright portrait.
+   * Clockwise. Empty: upright.
    */
-  portraitRotation: number;
+  portraitRotation?: number | null;
   /**
-   * Where the red glow sits behind the portrait.
+   * Where the red glow sits behind the portrait. Empty: centre.
    */
-  glow: 'center' | 'right';
+  glow?: ('center' | 'right') | null;
   /**
    * Adds the senior leadership tag and lists the person under that filter tab.
    */
@@ -1718,7 +1718,7 @@ export interface TeamMember {
   /**
    * Order of senior leadership at the start of the team list, lower first. Everyone else is sorted by last name.
    */
-  order: number;
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
