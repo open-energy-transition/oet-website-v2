@@ -78,6 +78,7 @@ const en = {
   'team.profile.about': 'About',
   'team.profile.close': 'Close profile',
   'team.profile.education': 'Education',
+  'team.profile.read': 'Read Profile',
   'partners.empty': 'No partners in this group yet.',
   'publications.empty': 'No publications of this type yet.',
   'publications.noMatch': 'No publications match these filters.',

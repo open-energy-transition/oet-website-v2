@@ -1,4 +1,4 @@
-import type { CollectionConfig, GroupField } from 'payload'
+import type { CollectionConfig, GroupField, NumberField } from 'payload'
 
 import { publicRead } from '../../access'
 import { image, plainText, richText, socialLinks, text } from '../../fields'
@@ -19,6 +19,20 @@ export const glows = [
   { label: 'Right', value: 'right' },
 ] as const
 
+type Box = { x?: number | null; y?: number | null; width?: number | null; height?: number | null }
+
+const sides = ['x', 'y', 'width', 'height'] as const
+
+const unset = (value: unknown) => value === null || value === undefined
+
+const side = (name: (typeof sides)[number], label: string): NumberField => ({
+  ...number(name, { required: false, label }),
+  validate: (value: unknown, { siblingData }: { siblingData: Box }) =>
+    sides.every((key) => unset(siblingData[key]) === unset(value))
+      ? true
+      : 'Fill in all four values or none',
+})
+
 const box = (name: string, label: string, description: string): GroupField => ({
   name,
   type: 'group',
@@ -28,10 +42,10 @@ const box = (name: string, label: string, description: string): GroupField => ({
     {
       type: 'row',
       fields: [
-        number('x', { required: true, label: 'Left (px)' }),
-        number('y', { required: true, label: 'Top (px)' }),
-        number('width', { required: true, label: 'Width (px)' }),
-        number('height', { required: true, label: 'Height (px)' }),
+        side('x', 'Left (px)'),
+        side('y', 'Top (px)'),
+        side('width', 'Width (px)'),
+        side('height', 'Height (px)'),
       ],
     },
   ],
@@ -96,10 +110,10 @@ export const TeamMembers: CollectionConfig = {
         ]),
         tab('Profile', [
           plainText('profileLabel', {
-            required: true,
+            required: false,
             label: 'Profile button label',
             description:
-              'Text of the button at the bottom of the team card that opens the profile. The design shortens it to "Read" on some cards.',
+              'Text of the button at the bottom of the team card that opens the profile. Empty: "Read Profile". The design shortens it to "Read" on some cards.',
           }),
           {
             name: 'education',
@@ -139,29 +153,37 @@ export const TeamMembers: CollectionConfig = {
             label: 'Portrait placement',
             admin: {
               description:
-                'Position and size of the portrait inside the card frame, set by hand per person. The frame is 280 px wide on desktop and 332 px on mobile.',
+                'Optional. Leave empty for the standard placement of a square portrait, or set position and size by hand. The frame is 280 px wide on desktop and 332 px on mobile.',
             },
             fields: [
-              box('portraitDesktop', 'Desktop box', 'Offset and size inside the 280 px frame.'),
-              box('portraitMobile', 'Mobile box', 'Offset and size inside the 332 px frame.'),
+              box(
+                'portraitDesktop',
+                'Desktop box',
+                'Offset and size inside the 280 px frame. Empty: 16, 0, 248, 248.',
+              ),
+              box(
+                'portraitMobile',
+                'Mobile box',
+                'Offset and size inside the 332 px frame. Empty: 21, 0, 290, 290.',
+              ),
               choice('portraitKind', portraitKinds, {
-                required: true,
+                required: false,
                 label: 'Portrait kind',
                 description:
-                  'Cut-outs sit on the glow as they are. Photos on a white background are multiplied onto the card so the white disappears.',
+                  'Cut-outs sit on the glow as they are. Photos on a white background are multiplied onto the card so the white disappears. Empty: photo on white.',
               }),
               {
                 type: 'row',
                 fields: [
                   number('portraitRotation', {
-                    required: true,
+                    required: false,
                     label: 'Rotation (degrees)',
-                    description: 'Clockwise. 0 for an upright portrait.',
+                    description: 'Clockwise. Empty: upright.',
                   }),
                   choice('glow', glows, {
-                    required: true,
+                    required: false,
                     label: 'Glow position',
-                    description: 'Where the red glow sits behind the portrait.',
+                    description: 'Where the red glow sits behind the portrait. Empty: centre.',
                   }),
                 ],
               },
@@ -181,6 +203,7 @@ export const TeamMembers: CollectionConfig = {
       description:
         'Order of senior leadership at the start of the team list, lower first. Everyone else is sorted by last name.',
       sidebar: true,
+      condition: (data) => data.seniorLeadership === true,
     }),
   ],
 }
