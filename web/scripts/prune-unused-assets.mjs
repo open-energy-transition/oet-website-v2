@@ -38,7 +38,9 @@ export const pruneUnusedAssets = () => {
         const root = fileURLToPath(dir)
         const assets = join(root, '_astro')
         const text = `${textOf(root)}\n${serverText}`
-        const unused = readdirSync(assets).filter((name) => !text.includes(name))
+        const unused = readdirSync(assets).filter(
+          (name) => !text.includes(name) && !text.includes(encodeURI(name)),
+        )
         const bytes = unused.reduce((sum, name) => sum + statSync(join(assets, name)).size, 0)
         for (const name of unused) rmSync(join(assets, name))
         logger.info(`removed ${unused.length} unreferenced files (${(bytes / 1e6).toFixed(1)} MB)`)
