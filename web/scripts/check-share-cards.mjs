@@ -42,7 +42,9 @@ const check = async (page, { href: publicUrl, pathname: route }) => {
     }
     const meta = (key) => only(`meta[property="${key}"], meta[name="${key}"]`).content
     const path = ({ pathname }) => pathname.replace(/(.)\/$/, '$1')
-    const tabs = [...document.querySelectorAll('main nav li:not(:first-child) > a[aria-current]')]
+    const tabs = [
+      ...document.querySelectorAll('main nav li:not(:first-child) > a[aria-current="true"]'),
+    ]
     const tab = tabs.find((link) => path(link) === path(location))
     return {
       headline: only('h1').innerText,
