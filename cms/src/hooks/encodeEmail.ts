@@ -2,7 +2,8 @@ import type { FieldHook } from 'payload'
 
 const scheme = 'mailto:'
 
-const encode = (target: string): string => btoa([...target].reverse().join(''))
+const encode = (target: string): string =>
+  Buffer.from([...target].reverse().join(''), 'utf8').toString('base64')
 
 export const encodeEmail: FieldHook = ({ value, req }) => {
   if (req.user || req.payloadAPI === 'local') return value
