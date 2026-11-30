@@ -193,13 +193,15 @@ const burgerCell = `group w-[38px] rounded-r-sm text-(--h-burger) shadow-[inset_
           ))}
         </ul>
       </nav>
-      <LanguageSwitcher
-        id="nav-language"
-        locales={locales}
-        current={locale}
-        label={t(locale, 'nav.language')}
-        class="max-lg:order-2"
-      />
+      {locales.length > 1 && (
+        <LanguageSwitcher
+          id="nav-language"
+          locales={locales}
+          current={locale}
+          label={t(locale, 'nav.language')}
+          class="max-lg:order-2"
+        />
+      )}
       <div class="flex items-center p-3 max-lg:order-1 lg:pr-0 lg:pl-5">
         <a
           href={navigation.contact.href}
