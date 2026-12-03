@@ -17,7 +17,7 @@ const { pageSize, ranked, infinite, id, follow, hidden, class: className } = Ast
 <oet-listing
   id={id}
   data-listing-follow={follow}
-  hidden={hidden}
+  hidden={hidden === true ? '' : undefined}
   class:list={['block [&[hidden]]:hidden', className]}
   data-page-size-desktop={pageSize.desktop === null ? 'all' : pageSize.desktop}
   data-page-size-mobile={pageSize.mobile === null ? 'all' : pageSize.mobile}
