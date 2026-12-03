@@ -1,5 +1,6 @@
 import type { CollectionConfig, GlobalConfig } from 'payload'
 
+import { ExternalOutputs } from './ExternalOutputs'
 import { Projects } from './Projects'
 import { PublicationCategories } from './PublicationCategories'
 import { Publications } from './Publications'
@@ -12,6 +13,7 @@ import { Testimonials } from './Testimonials'
 export const collections: CollectionConfig[] = [
   Projects,
   Publications,
+  ExternalOutputs,
   Testimonials,
   Regions,
   Tags,
