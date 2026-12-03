@@ -82,6 +82,17 @@ export interface Publication {
   detail: PublicationDetail
 }
 
+export interface OutputItem {
+  type: PublicationTypeId | null
+  title: string
+  excerpt: string
+  date: string
+  isoDate: string
+  source: string | null
+  href: string
+  newTab: boolean
+}
+
 interface PublicationTypeTab {
   type: PublicationTypeId
   label: string
@@ -212,9 +223,32 @@ export const publicationBySlug = (publications: Publication[], slug: string): Pu
   return found
 }
 
+const publicationOutput = (item: Publication): OutputItem => ({
+  type: item.type,
+  title: item.title,
+  excerpt: item.excerpt,
+  date: item.date,
+  isoDate: item.isoDate,
+  source: null,
+  href: routes.publication(item.slug),
+  newTab: false,
+})
+
+const externalOutput = (locale: Locale, doc: Doc<'external-outputs'>): OutputItem => ({
+  type: null,
+  title: doc.title,
+  excerpt: doc.excerpt,
+  date: longDate(locale, doc.date),
+  isoDate: doc.date,
+  source: doc.source,
+  href: doc.url,
+  newTab: true,
+})
+
 export const loadPublicationsPage = async (locale: Locale) => {
-  const [docs, page] = await Promise.all([
+  const [docs, externals, page] = await Promise.all([
     loadDocs(locale),
+    findAll('external-outputs', locale, { depth: 0, sort: '-date' }),
     findGlobal('publications-page', locale, 1),
   ])
   const items = fromDocs(locale, docs)
@@ -270,9 +304,12 @@ export const loadPublicationsPage = async (locale: Locale) => {
       title: page.outputs.title,
       description: page.outputs.description,
       pageSize: { desktop: 9, mobile: 5 } satisfies PageSize,
-      items: docs
-        .filter((doc) => doc.showInOutputs)
-        .map((doc) => publicationBySlug(items, doc.slug)),
+      items: [
+        ...docs
+          .filter((doc) => doc.showInOutputs)
+          .map((doc) => publicationOutput(publicationBySlug(items, doc.slug))),
+        ...externals.map((doc) => externalOutput(locale, doc)),
+      ] satisfies OutputItem[],
     },
   }
 }

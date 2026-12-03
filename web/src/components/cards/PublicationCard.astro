@@ -20,6 +20,7 @@ interface Props {
   category: string | null
   href: string
   linkLabel: string
+  newTabNotice: string | null
   media: Media | null
   height: CardHeight
   class?: string
@@ -32,6 +33,7 @@ const {
   category,
   href,
   linkLabel,
+  newTabNotice,
   media,
   height,
   class: className,
@@ -58,6 +60,7 @@ const shellMedia =
     meta={date}
     href={href}
     linkLabel={linkLabel}
+    newTabNotice={newTabNotice}
   />
   {media !== null && (
     <Image

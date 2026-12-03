@@ -52,6 +52,7 @@ const en = {
   'card.viewService': 'View Service',
   'card.viewDepartment': 'View Department',
   'card.read': 'Read',
+  'card.newTab': '(opens in a new tab)',
   'testimonials.label': 'Testimonials',
   'testimonials.show': 'Show testimonial',
   'detail.highlights': 'Highlights',

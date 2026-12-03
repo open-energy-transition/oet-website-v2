@@ -7,11 +7,7 @@ import FilterBar from '../ui/FilterBar.astro'
 import FilterTabs from '../ui/FilterTabs.astro'
 import Pagination from '../ui/Pagination.astro'
 import { loadFilters, sort } from '../../data/outputs'
-import {
-  loadPublicationsPage,
-  type Publication,
-  type PublicationTypeId,
-} from '../../data/publications'
+import { loadPublicationsPage, type PublicationTypeId } from '../../data/publications'
 import { routes } from '../../data/routes'
 import { defaultLocale } from '../../i18n/config'
 import { t } from '../../i18n/ui'
@@ -20,6 +16,11 @@ import { firstPageClass, sortByNewest } from '../../lib/listing'
 
 interface Props {
   type: PublicationTypeId | null
+}
+
+interface Typed {
+  type: PublicationTypeId | null
+  isoDate: string
 }
 
 const { type } = Astro.props
@@ -45,14 +46,15 @@ const tabs = [
     active: tab.type === type,
   })),
 ]
-const typeHref = (item: Publication) => {
-  const tab = listing.typeTabs.find((typeTab) => typeTab.type === item.type)
-  if (!tab) throw new Error(`Publication ${item.slug} has unknown type ${item.type}`)
+const typeHref = (itemType: PublicationTypeId) => {
+  const tab = listing.typeTabs.find((typeTab) => typeTab.type === itemType)
+  if (!tab) throw new Error(`Unknown publication type ${itemType}`)
   return tab.href
 }
-const typeFacet = (item: Publication) => `${routes.publications} ${typeHref(item)}`
-const inType = (item: Publication) => type === null || item.type === type
-const placed = (items: Publication[]) => {
+const typeFacet = (itemType: PublicationTypeId | null) =>
+  itemType === null ? routes.publications : `${routes.publications} ${typeHref(itemType)}`
+const inType = (item: Typed) => type === null || item.type === type
+const placed = <Item extends Typed>(items: Item[]) => {
   const sorted = sortByNewest(items, (item) => item.isoDate)
   const shown = sorted.filter(inType)
   return {
@@ -138,7 +140,7 @@ const grid =
               class:list={rank === null ? [] : firstPageClass(rank, listing.pageSize)}
               hidden={rank === null}
               data-listing-item
-              data-facet-type={typeFacet(publication)}
+              data-facet-type={typeFacet(publication.type)}
               data-facet-region={publication.facets.region}
               data-facet-service={publication.facets.service}
               data-facet-product={publication.facets.product}
@@ -153,6 +155,7 @@ const grid =
                 category={publication.category}
                 href={routes.publication(publication.slug)}
                 linkLabel={t(locale, 'card.read')}
+                newTabNotice={null}
                 media={{
                   image: publication.thumbnail,
                   alt: publication.alt,
@@ -205,23 +208,24 @@ const grid =
             </p>
           </div>
           <ul data-listing-items class={grid}>
-            {outputItems.items.map(({ item: publication, rank }) => {
+            {outputItems.items.map(({ item: output, rank }) => {
               return (
                 <li
                   class:list={rank === null ? [] : firstPageClass(rank, outputs.pageSize)}
                   hidden={rank === null}
                   data-listing-item
-                  data-facet-type={typeFacet(publication)}
-                  data-title={publication.title}
-                  data-date={publication.isoDate}
+                  data-facet-type={typeFacet(output.type)}
+                  data-title={output.title}
+                  data-date={output.isoDate}
                 >
                   <PublicationCard
-                    title={publication.title}
-                    excerpt={publication.excerpt}
-                    date={publication.date}
-                    category={null}
-                    href={routes.publication(publication.slug)}
+                    title={output.title}
+                    excerpt={output.excerpt}
+                    date={output.date}
+                    category={output.source}
+                    href={output.href}
                     linkLabel={t(locale, 'card.read')}
+                    newTabNotice={output.newTab ? t(locale, 'card.newTab') : null}
                     media={null}
                     height="natural"
                     class="h-full"
