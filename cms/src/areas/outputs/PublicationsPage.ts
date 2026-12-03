@@ -49,7 +49,7 @@ export const PublicationsPage: GlobalConfig = {
           name: 'outputs',
           label: 'Outputs section',
           description:
-            'Second list under the listing. It shows the publications marked "List in the Outputs section", as cards without picture.',
+            'Second list under the listing, newest first, as cards without picture. It shows the publications marked "List in the Outputs section" and, under "Show All" only, the External outputs.',
           fields: [
             text('title', { required: true, description: 'Heading of the section.' }),
             textarea('description', {

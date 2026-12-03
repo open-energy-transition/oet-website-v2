@@ -176,6 +176,7 @@ const tocItems = blocks.flatMap((block) => block.items)
                         category={related.category}
                         href={routes.publication(related.slug)}
                         linkLabel={t(locale, 'card.read')}
+                        newTabNotice={null}
                         media={{
                           image: related.thumbnail,
                           alt: related.alt,

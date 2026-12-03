@@ -154,7 +154,7 @@ export const Publications: CollectionConfig = {
           checkbox('showInOutputs', {
             label: 'List in the "Outputs" section',
             description:
-              'Also lists the publication as a card without picture in the "Outputs" section under the listing.',
+              'Also lists the publication as a card without picture in the "Outputs" section under the listing, sorted by its publication date together with the External outputs.',
           }),
         ]),
         tab('Classification', [

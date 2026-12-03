@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     projects: Project;
     publications: Publication;
+    'external-outputs': ExternalOutput;
     testimonials: Testimonial;
     regions: Region;
     tags: Tag;
@@ -103,6 +104,7 @@ export interface Config {
   collectionsSelect: {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    'external-outputs': ExternalOutputsSelect<false> | ExternalOutputsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     regions: RegionsSelect<false> | RegionsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -1879,7 +1881,7 @@ export interface Publication {
     | 'neutral-900'
     | 'neutral-950';
   /**
-   * Also lists the publication as a card without picture in the "Outputs" section under the listing.
+   * Also lists the publication as a card without picture in the "Outputs" section under the listing, sorted by its publication date together with the External outputs.
    */
   showInOutputs: boolean;
   /**
@@ -2225,6 +2227,37 @@ export interface PublicationCategory {
    * URL segment. Lowercase letters, digits and hyphens, derived from the name.
    */
   slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Social media posts, newspaper articles and other coverage published elsewhere. Listed in the "Outputs" section of /outputs/publications under "Show All", together with the publications marked "List in the Outputs section", newest first. Saving updates the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "external-outputs".
+ */
+export interface ExternalOutput {
+  id: number;
+  /**
+   * Card title.
+   */
+  title: string;
+  /**
+   * Text on the card, up to three lines.
+   */
+  excerpt: string;
+  /**
+   * Full URL of the post or article (https://…). The card opens it in a new tab.
+   */
+  url: string;
+  /**
+   * Date of the original post or article. Shown on the card and sorts the section, newest first.
+   */
+  date: string;
+  /**
+   * Where it was published, for example "LinkedIn" or the name of the newspaper. Shown at the bottom of the card.
+   */
+  source: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -2713,6 +2746,10 @@ export interface PayloadLockedDocument {
         value: number | Publication;
       } | null)
     | ({
+        relationTo: 'external-outputs';
+        value: number | ExternalOutput;
+      } | null)
+    | ({
         relationTo: 'testimonials';
         value: number | Testimonial;
       } | null)
@@ -3060,6 +3097,19 @@ export interface PublicationsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "external-outputs_select".
+ */
+export interface ExternalOutputsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  url?: T;
+  date?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
