@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { publishedRead } from '../../access'
 import { always, draftVersions, previewOptions } from '../../preview'
-import { href, image, paragraphs, richText, shareImage, slug, text, textarea } from '../../fields'
+import { href, image, paragraphs, richText, slug, text, textarea } from '../../fields'
 import {
   cardAppearance,
   checkbox,
@@ -241,9 +241,6 @@ export const Projects: CollectionConfig = {
           }),
         ]),
         tab('Call to action', serviceCta('project')),
-        tab('Search and sharing', [
-          shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
-        ]),
         tab('Home page', [
           {
             name: 'home',

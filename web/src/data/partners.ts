@@ -48,7 +48,7 @@ export const loadPartnersPage = async (locale: Locale) => {
     ]),
   }))
   return {
-    meta: pageMeta(page.meta, 'partners page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       image: {

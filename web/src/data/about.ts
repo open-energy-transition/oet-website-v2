@@ -48,7 +48,7 @@ export const loadAboutPage = async (locale: Locale) => {
     loadDepartments(locale),
   ])
   return {
-    meta: pageMeta(page.meta, 'about page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       links: required(page.hero.links, 'about page hero links').map(({ label, href }) => ({

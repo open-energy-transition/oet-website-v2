@@ -67,7 +67,7 @@ const hrefFor = (page: number) => `?page=${page}#${intro.id}`
 <BaseLayout
   title={title}
   description={meta.description}
-  share={{ image: active ? active.shareImage : meta.shareImage, type: 'website' }}
+  shareType="website"
   headerTheme="dark"
   initialHeaderTheme="light"
 >

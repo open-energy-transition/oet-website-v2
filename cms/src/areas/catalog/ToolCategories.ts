@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { publicRead } from '../../access'
-import { select, shareImage, slug, text } from '../../fields'
+import { select, slug, text } from '../../fields'
 import { order } from './fields'
 
 export const toolCategoryTones = [
@@ -40,11 +40,6 @@ export const ToolCategories: CollectionConfig = {
       required: true,
       label: 'Tag colour',
       description: 'Background colour of the tag on the tool cards of this category.',
-    }),
-    shareImage({
-      name: 'shareImage',
-      label: 'Share image',
-      page: 'For the page of this category, /tools-and-data/<slug>, only.',
     }),
     slug('label'),
     order(

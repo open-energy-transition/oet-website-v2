@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro'
 import type { ComponentProps } from 'astro/types'
 import { getImage } from 'astro:assets'
+import ArrowDown from '../../icons/arrow-down.svg'
 import HeroStatBar from './HeroStatBar.astro'
 import { pageHeroSources } from '../layout/heroSources'
 import PersonBadge from '../ui/PersonBadge.astro'
@@ -31,7 +32,8 @@ type Block = { side: 'left' | 'right'; x: number; y: number; w: number; h: numbe
 type Link = { label: string; href: string }
 
 type Placement =
-  | { layout: CenteredLayout }
+  | { layout: 'photo-centered' }
+  | { layout: 'centered-dark'; scrollCue: string }
   | { layout: BottomLayout; chipsBottomMobile: ChipsBottom }
   | { layout: LeftLayout; textLeft: TextLeft; mobileAnchor: MobileAnchor }
 
@@ -234,8 +236,10 @@ const titleClass = [
   titleSizes[titleSize],
   'font-medium whitespace-pre-line',
 ]
-const chip =
-  'text-body-xl inline-flex items-center justify-center border border-[rgba(236,236,236,0.32)] bg-black/2 px-[11px] py-[11px] font-medium whitespace-nowrap text-white backdrop-blur-[4px] transition-colors hover:bg-white/12'
+const chipText =
+  'text-body-xl inline-flex items-center justify-center font-medium whitespace-nowrap text-white'
+const chip = `${chipText} border border-[rgba(236,236,236,0.32)] bg-black/2 px-[11px] py-[11px] backdrop-blur-[4px] transition-colors hover:bg-white/12`
+const mobileChip = `${chipText} max-lg:border max-lg:border-[rgba(236,236,236,0.32)] max-lg:bg-black/2 max-lg:p-[11px] max-lg:backdrop-blur-[4px] max-lg:transition-colors max-lg:hover:bg-white/12 lg:underline-offset-4 lg:hover:underline`
 
 const sources = await pageHeroSources(image)
 const base = await getImage({ src: image.desktop, format: 'webp', width: 1400 })
@@ -291,15 +295,18 @@ const blockStyle = (block: Block, anchor: 'top' | 'bottom') =>
       <div
         class:list={[
           'flex w-full flex-col items-center px-5 text-center',
-          layout === 'centered-dark' && 'lg:pt-[92px] lg:pb-[90px]',
+          layout === 'centered-dark' && 'lg:pt-[92px] lg:pb-[38px]',
         ]}
       >
+        {layout === 'centered-dark' && (
+          <span class="hidden grow-[172] lg:block" aria-hidden="true" />
+        )}
         <div
           class:list={[
             'flex flex-col items-center gap-10',
             layout === 'photo-centered'
               ? 'absolute inset-x-5 top-[188px] lg:top-[142px]'
-              : 'pt-[228px] lg:my-auto lg:pt-0',
+              : 'pt-[228px] lg:pt-0',
           ]}
         >
           <h1
@@ -319,13 +326,30 @@ const blockStyle = (block: Block, anchor: 'top' | 'bottom') =>
             </div>
           )}
         </div>
-        <div class="absolute inset-x-5 bottom-[61px] flex flex-wrap justify-center lg:bottom-[42px]">
+        {layout === 'centered-dark' && (
+          <span class="hidden grow-[84] lg:block" aria-hidden="true" />
+        )}
+        <div
+          class:list={[
+            'absolute inset-x-5 bottom-[61px] flex flex-wrap justify-center',
+            layout === 'centered-dark' ? 'lg:static' : 'lg:bottom-[42px]',
+          ]}
+        >
           {links.map((link) => (
-            <a href={link.href} class={chip}>
+            <a href={link.href} class={layout === 'centered-dark' ? mobileChip : chip}>
               {link.label}
             </a>
           ))}
         </div>
+        {props.layout === 'centered-dark' && (
+          <span
+            aria-hidden="true"
+            class="text-body-sm mt-[34px] hidden flex-col items-center gap-[10px] rounded-b-[99px] border border-[rgba(236,236,236,0.32)] bg-black/2 p-[11px] font-medium text-white backdrop-blur-[4px] motion-safe:animate-scroll-cue lg:flex"
+          >
+            <span class="w-min">{props.scrollCue}</span>
+            <ArrowDown class="h-[14px] w-auto" />
+          </span>
+        )}
       </div>
     )}
 

@@ -8,7 +8,6 @@ import {
   image,
   plainText,
   richText,
-  shareImage,
   slug,
   text,
   textarea,
@@ -237,9 +236,6 @@ export const Publications: CollectionConfig = {
           },
         ]),
         tab('Call to action', serviceCta('publication')),
-        tab('Search and sharing', [
-          shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
-        ]),
       ],
     },
   ],

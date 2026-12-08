@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { imageMetadata } from 'astro/assets/utils'
 import sharp from 'sharp'
 import { shareImageTags } from '../src/lib/shareImage.ts'
 import { shareOrigin } from '../src/lib/shareOrigin.ts'
-import { loadShareImages, shareProblems } from './share-images.mjs'
+import { shareProblems } from './share-images.mjs'
 
 const origin = 'https://www.example.org'
 
@@ -117,19 +116,11 @@ const textTags = [
   ['og:url', publicUrl],
 ]
 
-const textPage = {
-  title: 'Team',
-  canonicals: [publicUrl],
-  imageLinks: 0,
-  tags: [...textTags, ['twitter:card', 'summary']],
-  structured: ['{"@type":"Organization","name":"OET"}'],
-}
-
-const url = 'https://www.example.org/_astro/share.abc.png'
+const url = 'https://www.example.org/_astro/link-preview.abc.jpg'
 
 const imageTags = [
   ['og:image', url],
-  ['og:image:type', 'image/png'],
+  ['og:image:type', 'image/jpeg'],
   ['og:image:width', '1200'],
   ['og:image:height', '630'],
   ['og:image:alt', 'Grid map'],
@@ -138,29 +129,17 @@ const imageTags = [
 ]
 
 const imagePage = {
-  ...textPage,
+  title: 'Team',
+  canonicals: [publicUrl],
+  imageLinks: 0,
   tags: [...textTags, ['twitter:card', 'summary_large_image'], ...imageTags],
+  structured: ['{"@type":"Organization","name":"OET"}'],
 }
 
-const file = { origin, type: 'image/png', format: 'png', width: 1200, height: 630, hash: 'abc' }
+const file = { origin, type: 'image/jpeg', format: 'jpeg', width: 1200, height: 630, hash: 'abc' }
 const wanted = { ...file, alt: 'Grid map' }
 
-test('accepts a page without a share image only when it has no picture at all', () => {
-  const problems = (page) =>
-    shareProblems({ found: { ...textPage, ...page }, publicUrl, wanted: null, served: null })
-  assert.deepEqual(problems({}), [])
-  for (const tag of imageTags)
-    assert.match(problems({ tags: [...textPage.tags, tag] }).join(), /image tags/)
-  const largeCard = [...textTags, ['twitter:card', 'summary_large_image']]
-  assert.match(problems({ tags: largeCard }).join(), /twitter:card/)
-  assert.match(problems({ tags: textTags }).join(), /twitter:card/)
-  assert.match(problems({ imageLinks: 1 }).join(), /picture links/)
-  assert.match(problems({ structured: ['{"logo":"/logo.png"}'] }).join(), /structured data/)
-  assert.match(problems({ tags: textPage.tags.slice(1) }).join(), /description/)
-  assert.match(problems({ canonicals: [`${origin}/`] }).join(), /canonical/)
-})
-
-test('accepts a share image only when it is the uploaded file with all its tags', () => {
+test('accepts a page only when it serves the link preview image with all its tags', () => {
   const problems = (change) =>
     shareProblems({ found: imagePage, publicUrl, wanted, served: file, ...change })
   assert.deepEqual(problems({}), [])
@@ -169,67 +148,19 @@ test('accepts a share image only when it is the uploaded file with all its tags'
     problems({ served: { ...file, origin: 'https://other.org' } }).join(),
     /served origin/,
   )
-  assert.match(problems({ found: textPage, served: null }).join(), /image tags/)
+  const textOnly = { ...imagePage, tags: [...textTags, ['twitter:card', 'summary']] }
+  assert.match(problems({ found: textOnly, served: null }).join(), /image tags/)
+  assert.match(problems({ found: textOnly, served: null }).join(), /twitter:card/)
   const twice = { ...imagePage, tags: [...imagePage.tags, ['og:image', url]] }
   assert.match(problems({ found: twice }).join(), /image tags/)
   assert.match(problems({ wanted: { ...wanted, alt: 'Map' } }).join(), /og:image:alt/)
-  assert.match(problems({ wanted: null }).join(), /image tags/)
 })
 
-const serve = async (answer, run) => {
-  const server = createServer(({ url: path }, response) => {
-    response.setHeader('Content-Type', 'application/json')
-    response.end(JSON.stringify(answer(new URL(path, 'http://localhost').pathname)))
-  })
-  await new Promise((resolve) => server.listen(0, resolve))
-  try {
-    return await run(`http://localhost:${server.address().port}`)
-  } finally {
-    server.close()
-  }
-}
-
-const empty = {
-  shareImage: null,
-  shareImageAcademic: null,
-  shareImageBlogs: null,
-  shareImagePolicyBriefs: null,
-  shareImageReports: null,
-  meta: { shareImage: null },
-  detail: { shareImage: null },
-}
-
-test('maps every filled share image to its own page', async () => {
-  const media = { url: '/api/media/file/share.png', alt: 'Grid map' }
-  const answers = {
-    '/api/globals/home-page': { meta: { shareImage: media } },
-    '/api/globals/publications-page': { ...empty, shareImageBlogs: media },
-    '/api/departments': { docs: [{ slug: 'it', detail: { shareImage: media } }] },
-    '/api/tool-categories': { docs: [{ slug: 'data', shareImage: media }] },
-  }
-  const answer = (path) => {
-    if (path in answers) return answers[path]
-    return path.startsWith('/api/globals/') ? empty : { docs: [{ slug: 'plain', ...empty }] }
-  }
-  await serve(answer, async (cms) => {
-    const shareImages = await loadShareImages(cms)
-    assert.deepEqual([...shareImages.keys()].sort(), [
-      '/',
-      '/organization/departments/it',
-      '/outputs/blogs',
-      '/tools-and-data/data',
-    ])
-    assert.equal(shareImages.get('/').url, `${cms}/api/media/file/share.png`)
-  })
-})
-
-test('gives no page a picture when every field is empty', async () => {
-  const answer = (path) =>
-    path.startsWith('/api/globals/') ? empty : { docs: [{ slug: 'plain', ...empty }] }
-  await serve(answer, async (cms) => assert.equal((await loadShareImages(cms)).size, 0))
-})
-
-test('fails when the CMS does not have the field', async () => {
-  const answer = (path) => (path.startsWith('/api/globals/') ? { meta: {} } : { docs: [] })
-  await serve(answer, (cms) => assert.rejects(loadShareImages(cms), /no share image field/))
+test('rejects pages with other pictures or missing texts', () => {
+  const problems = (page) =>
+    shareProblems({ found: { ...imagePage, ...page }, publicUrl, wanted, served: file })
+  assert.match(problems({ imageLinks: 1 }).join(), /picture links/)
+  assert.match(problems({ structured: ['{"logo":"/logo.png"}'] }).join(), /structured data/)
+  assert.match(problems({ tags: imagePage.tags.slice(1) }).join(), /description/)
+  assert.match(problems({ canonicals: [`${origin}/`] }).join(), /canonical/)
 })

@@ -17,6 +17,9 @@ const en = {
   'footer.navigation': 'Footer',
   'footer.social': 'Open Energy Transition on social media',
   'hero.slides': 'Open Energy Transition highlights',
+  'hero.scrollDown': 'Scroll Down',
+  'share.image.alt':
+    'Open Energy Transition: Accelerating the Energy Transition with Open Models and Open Data',
   'carousel.next': 'Next',
   'carousel.previous': 'Previous',
   'pagination.label': 'Pagination',

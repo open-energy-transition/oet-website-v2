@@ -153,7 +153,7 @@ export const loadTeamPage = async (locale: Locale) => {
     'team page selected country',
   )
   return {
-    meta: pageMeta(page.meta, 'team page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'team page hero lead'),

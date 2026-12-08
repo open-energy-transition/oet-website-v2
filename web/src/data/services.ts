@@ -197,7 +197,7 @@ const service = (doc: ServiceDoc, projects: ProjectDoc[]): Service => {
   return {
     slug: doc.slug,
     name: doc.name,
-    meta: pageMeta(meta, what),
+    meta: pageMeta(meta),
     hero: {
       title:
         hero.titleMobile === null || hero.titleMobile === undefined
@@ -287,7 +287,7 @@ export const loadServicesPage = async (locale: Locale): Promise<ServicesPage> =>
     serviceDocs(locale),
   ])
   return {
-    meta: pageMeta(page.meta, 'services page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       links: [{ label: page.hero.linkLabel, href: `#${introId}` }],

@@ -145,7 +145,7 @@ export const loadHomePage = async (locale: Locale): Promise<HomePage> => {
       .map((partner) => partnerLogo(partner, 'logoDesktop'))
 
   return {
-    meta: pageMeta(page.meta, 'home page'),
+    meta: pageMeta(page.meta),
     hero: {
       actions: {
         primary: { label: page.hero.primaryAction.label, href: page.hero.primaryAction.href },

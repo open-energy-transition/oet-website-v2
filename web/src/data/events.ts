@@ -2,9 +2,8 @@ import type { ImageMetadata } from 'astro'
 import type { Locale } from '../i18n/config'
 import type { SortValue } from '../i18n/groups'
 import { findAll, findGlobal, required, resolved, richHtml, type Doc } from '../lib/cms'
-import { altOf, image, optionalImage, shareImage } from '../lib/media'
+import { altOf, image, optionalImage } from '../lib/media'
 import type { CtaBanner, Media } from '../lib/payload-types'
-import type { ShareImage } from '../lib/shareImage'
 import { pageMeta, type PageMeta } from './meta'
 
 export type EventStatus = 'upcoming' | 'highlighted' | 'archived'
@@ -61,7 +60,6 @@ export interface EventItem {
   posterFit: PosterFit
   highlight: EventHighlight | null
   gallery: EventImage[]
-  shareImage: ShareImage | null
 }
 
 export interface EventBanner {
@@ -174,7 +172,6 @@ const eventOf = (doc: Doc<'events'>): EventItem => {
     gallery: required(doc.gallery, `${what} gallery`).map((row, index) =>
       picture(row.image, `${what} gallery image ${index + 1}`),
     ),
-    shareImage: shareImage(doc.shareImage, what),
   }
 }
 
@@ -209,7 +206,7 @@ export const loadEvents = async (locale: Locale): Promise<EventItem[]> => {
 export const loadEventsPage = async (locale: Locale): Promise<EventsPage> => {
   const page = await findGlobal('news-events-page', locale, 1)
   return {
-    meta: pageMeta(page.meta, 'News and events page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       link: { label: page.hero.linkLabel, href: `#${listingId}` },
