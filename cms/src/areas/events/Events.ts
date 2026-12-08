@@ -8,7 +8,6 @@ import {
   plainText,
   richText,
   select,
-  shareImage,
   slug,
   text,
   textarea,
@@ -367,12 +366,6 @@ export const Events: CollectionConfig = {
               },
               fields: [image('image', { required: true, label: 'Image' })],
             },
-          ],
-        },
-        {
-          label: 'Search and sharing',
-          fields: [
-            shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
           ],
         },
       ],

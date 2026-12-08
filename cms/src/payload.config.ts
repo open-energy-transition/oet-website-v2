@@ -15,7 +15,6 @@ import { Users } from './collections/Users'
 import { editor } from './editor'
 import { env } from './env'
 import { migrations } from './migrations'
-import { checkRestoredShareImages } from './plugins/checkRestoredShareImages'
 import { rebuildOnPublish } from './plugins/rebuildOnPublish'
 import { mediaStorage } from './storage'
 import { publicRead } from './access'
@@ -72,7 +71,6 @@ export default buildConfig({
       clientUploads: true,
       alwaysInsertFields: true,
     }),
-    checkRestoredShareImages,
     rebuildOnPublish(process.env.WEB_DEPLOY_HOOK_URL),
   ],
   typescript: {

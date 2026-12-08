@@ -55,25 +55,20 @@ After the build, `scripts/prune-unused-assets.mjs` removes generated images that
 
 ### Share images
 
-Every public page sends its title and description as Open Graph tags. A page sends a picture only when its own **Share image** field in the CMS is filled; then the uploaded file is published as it is. The website makes no pictures for links and has no default: not the hero, the home page, a parent page or Site settings.
+Every public page sends its title and description and the same picture, `src/assets/share/link-preview.jpg` (1200 × 630 JPEG), as Open Graph and Twitter tags (`summary_large_image`). The CMS has no share image field. To change the picture, replace that file with another JPEG of 1200 × 630 pixels, or larger in the same shape, and update `share.image.alt` in `src/i18n/ui.ts` when it shows something else. Keep it under 600 kB, because some chat apps skip larger files.
 
-| Share image | Open Graph                                              | Twitter                                                  |
-| ----------- | ------------------------------------------------------- | -------------------------------------------------------- |
-| filled      | `og:image` with its `type`, `width`, `height` and `alt` | `summary_large_image` with `twitter:image` and its `alt` |
-| empty       | no `og:image` tag at all                                | `summary` without a picture                              |
-
-- Each page component passes `share={{ image, type }}` to `layouts/BaseLayout.astro`. `image` is the page's share image, or `null`. `/preview/*` pages have neither a picture nor a Twitter card.
-- `src/lib/shareImage.ts` describes the file and checks it. The CMS makes the same checks when the page is published, so a file that does not fit does not reach the build. If one does, the build fails with the name of the page. Where editors find the field: "Share images" in `cms/README.md`.
+- Each page component passes `shareType` (`website` or `article`) to `layouts/BaseLayout.astro`. `/preview/*` pages have neither a picture nor a Twitter card.
+- `src/lib/shareImage.ts` describes the file and checks it, so a file of the wrong type or shape fails the build.
 - `src/lib/shareOrigin.ts` chooses the host of the image URL: the running server in `pnpm dev`, `VERCEL_URL` on a Vercel preview deployment, and `SITE_URL` everywhere else. `canonical` and `og:url` always use `SITE_URL`.
 
-To check the share images, build, serve the result and run the check. It reads the sitemap and compares every page with the CMS: a page with a share image must serve exactly that file with its tags, and every other page must have no picture tags. The second argument is the host that `og:image` should have: `SITE_URL` of that build. The last one is the CMS that the build read, with unchanged content.
+To check the share tags, build, serve the result and run the check. It reads the sitemap and checks that every page serves exactly that file with its tags. The second argument is the host that `og:image` should have: `SITE_URL` of that build.
 
 ```bash
 node scripts/serve-dist.mjs dist/client 4399 0
-node scripts/check-share-images.mjs http://localhost:4399 <SITE_URL> <PAYLOAD_URL>
+node scripts/check-share-images.mjs http://localhost:4399 <SITE_URL>
 ```
 
-On a Vercel preview, the `og:image` URL of a page works in a browser that is logged in to Vercel, and the Vercel Toolbar has an Open Graph panel. Social networks cannot read a protected preview. They also cache link previews, and for a page without a picture some apps choose one from the page themselves.
+On a Vercel preview, the `og:image` URL of a page works in a browser that is logged in to Vercel, and the Vercel Toolbar has an Open Graph panel. Social networks cannot read a protected preview. They also cache link previews, so an old picture can stay visible for days; use their refresh tool, for example the Facebook Sharing Debugger or the LinkedIn Post Inspector.
 
 ### Redirects
 
@@ -128,7 +123,7 @@ On Windows, `pnpm build` fails at the Vercel adapter step (`EPERM` creating a sy
 | `lighthouse.mjs`, `lighthouse-a11y.mjs`                            | Lighthouse performance and accessibility runs over representative routes                |
 | `keyboard-check.mjs`, `modes-check.mjs`, `cross-browser.mjs`       | Keyboard navigation, reduced motion and print, and Chromium/Firefox/WebKit checks       |
 | `snapshot-all.mjs`, `compare-snapshots.mjs`, `compare-content.mjs` | Screenshot and content comparisons between two builds                                   |
-| `check-share-images.mjs`                                           | Checks the share image, or that there is none, on every page in the sitemap             |
+| `check-share-images.mjs`                                           | Checks the link preview image and tags on every page in the sitemap                     |
 | `serve-dist.mjs`                                                   | Static server for `dist/client` with optional added latency                             |
 
 They use Playwright: run `pnpm exec playwright install chromium` once.

@@ -461,10 +461,6 @@ export interface Project {
    */
   ctaService: number | Service;
   /**
-   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImage?: (number | null) | Media;
-  /**
    * The "Projects" carousel on the home page is a hand-picked set.
    */
   home: {
@@ -718,10 +714,6 @@ export interface ToolCategory {
    * Background colour of the tag on the tool cards of this category.
    */
   tone: 'brand' | 'brand-700' | 'neutral-900' | 'neutral-700' | 'brand-900';
-  /**
-   * For the page of this category, /tools-and-data/<slug>, only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImage?: (number | null) | Media;
   /**
    * URL segment. Lowercase letters, digits and hyphens, derived from the label.
    */
@@ -1240,10 +1232,6 @@ export interface Service {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   updatedAt: string;
   createdAt: string;
@@ -1381,10 +1369,6 @@ export interface Department {
    * Content of /organization/departments/<slug>.
    */
   detail?: {
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
     /**
      * Photo at the bottom of the department card. Only departments with a detail page show one.
      */
@@ -2203,10 +2187,6 @@ export interface Publication {
    * Service whose card is shown in the band. The card content is edited on the service, tab "Project and publication pages".
    */
   ctaService: number | Service;
-  /**
-   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2485,10 +2465,6 @@ export interface Event {
         id?: string | null;
       }[]
     | null;
-  /**
-   * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2564,10 +2540,6 @@ export interface Page {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   updatedAt: string;
   createdAt: string;
@@ -2968,7 +2940,6 @@ export interface ProjectsSelect<T extends boolean = true> {
             };
       };
   ctaService?: T;
-  shareImage?: T;
   home?:
     | T
     | {
@@ -3093,7 +3064,6 @@ export interface PublicationsSelect<T extends boolean = true> {
             };
       };
   ctaService?: T;
-  shareImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3334,7 +3304,6 @@ export interface ServicesSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3369,7 +3338,6 @@ export interface ToolCategoriesSelect<T extends boolean = true> {
   label?: T;
   tabLabel?: T;
   tone?: T;
-  shareImage?: T;
   slug?: T;
   order?: T;
   updatedAt?: T;
@@ -3462,7 +3430,6 @@ export interface EventsSelect<T extends boolean = true> {
         image?: T;
         id?: T;
       };
-  shareImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -3493,7 +3460,6 @@ export interface PagesSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -3590,7 +3556,6 @@ export interface DepartmentsSelect<T extends boolean = true> {
   detail?:
     | T
     | {
-        shareImage?: T;
         cardImage?:
           | T
           | {
@@ -4078,10 +4043,6 @@ export interface HomePage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -4285,10 +4246,6 @@ export interface SiteSetting {
     description: string;
   };
   /**
-   * Not needed: the website does not use this picture, and it is not a default for pages without a share image. To give a link a picture, use Share image on that page; for the home page, in Home page > Search and sharing.
-   */
-  shareImage?: (number | null) | Media;
-  /**
    * Profiles of the organisation, shown as icons in the footer in this order and listed in the structured data.
    */
   socialLinks?:
@@ -4396,10 +4353,6 @@ export interface SuccessStoriesPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -4470,27 +4423,7 @@ export interface PublicationsPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
-  /**
-   * For /outputs/academic-publications only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImageAcademic?: (number | null) | Media;
-  /**
-   * For /outputs/blogs only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImageBlogs?: (number | null) | Media;
-  /**
-   * For /outputs/policy-briefs only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImagePolicyBriefs?: (number | null) | Media;
-  /**
-   * For /outputs/reports only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-   */
-  shareImageReports?: (number | null) | Media;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -4643,10 +4576,6 @@ export interface ServicesPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -4710,10 +4639,6 @@ export interface ToolsPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -4786,10 +4711,6 @@ export interface NewsEventsPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -4947,10 +4868,6 @@ export interface AboutPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5110,10 +5027,6 @@ export interface DepartmentsPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5350,10 +5263,6 @@ export interface TeamPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5525,10 +5434,6 @@ export interface PartnersPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -5839,10 +5744,6 @@ export interface CareerPage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -6065,10 +5966,6 @@ export interface TheoryOfChangePage {
      * Search result description.
      */
     description: string;
-    /**
-     * For this page only. Optional. The picture that social media and chat apps show for the link of this page, exactly as uploaded. The page itself does not change. Leave empty to send only the title and description: the picture of another page, such as the home page, is never used instead. JPEG or PNG of 1200 × 630 pixels, or larger in the same shape, at most 5 MB (under 600 kB is best for chat apps), with an alternative text.
-     */
-    shareImage?: (number | null) | Media;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -6217,7 +6114,6 @@ export interface HomePageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6348,7 +6244,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
-  shareImage?: T;
   socialLinks?:
     | T
     | {
@@ -6410,7 +6305,6 @@ export interface SuccessStoriesPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6461,12 +6355,7 @@ export interface PublicationsPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
-  shareImageAcademic?: T;
-  shareImageBlogs?: T;
-  shareImagePolicyBriefs?: T;
-  shareImageReports?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -6549,7 +6438,6 @@ export interface ServicesPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6587,7 +6475,6 @@ export interface ToolsPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6632,7 +6519,6 @@ export interface NewsEventsPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6730,7 +6616,6 @@ export interface AboutPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6772,7 +6657,6 @@ export interface DepartmentsPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6861,7 +6745,6 @@ export interface TeamPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6915,7 +6798,6 @@ export interface PartnersPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -6993,7 +6875,6 @@ export interface CareerPageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -7125,7 +7006,6 @@ export interface TheoryOfChangePageSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
-        shareImage?: T;
       };
   _status?: T;
   updatedAt?: T;

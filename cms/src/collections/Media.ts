@@ -4,7 +4,6 @@ import type { CollectionConfig } from 'payload'
 
 import { publicRead } from '../access'
 import { env } from '../env'
-import { keepShareImageEligible, keepShareImageFile } from '../hooks/protectShareImages'
 import { mediaStorage } from '../storage'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -24,7 +23,6 @@ export const Media: CollectionConfig = {
     mediaStorage() === 'disk'
       ? { staticDir: path.resolve(dirname, '../..', env('MEDIA_DIR')), mimeTypes }
       : { mimeTypes },
-  hooks: { beforeOperation: [keepShareImageFile], beforeChange: [keepShareImageEligible] },
   fields: [
     {
       name: 'alt',

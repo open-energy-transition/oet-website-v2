@@ -4,7 +4,6 @@ import missingImage from '../assets/preview/missing-image.png'
 import { notFilledIn, required, resolved } from './cms'
 import type { Media } from './payload-types'
 import { inPreview, markMissing } from './preview'
-import type { ShareImage } from './shareImage'
 
 type MediaRef = number | Media | null | undefined
 
@@ -59,12 +58,6 @@ export const altOf = (media: MediaRef, what: string): string => {
   if (absentInPreview(media)) return notFilledIn
   const { alt } = resolved(media, what)
   return alt === null || alt === undefined ? '' : alt
-}
-
-export const shareImage = (media: MediaRef, page: string): ShareImage | null => {
-  const what = `${page} share image`
-  const uploaded = optionalImage(media, what)
-  return uploaded === null ? null : { image: uploaded, alt: altOf(media, what), what }
 }
 
 export const icon = (name: string): SvgComponent => {

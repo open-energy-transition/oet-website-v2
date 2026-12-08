@@ -29,7 +29,7 @@ export const loadCareerPage = async (locale: Locale) => {
     loadOpenRoles(),
   ])
   return {
-    meta: pageMeta(page.meta, 'career page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'career page hero lead'),

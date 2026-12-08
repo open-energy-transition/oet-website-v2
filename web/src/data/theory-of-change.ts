@@ -33,7 +33,7 @@ const toCaption = (caption: Caption, what: string): SceneCaption => {
 export const loadTheoryPage = async (locale: Locale) => {
   const page = await findGlobal('theory-of-change-page', locale, 1)
   return {
-    meta: pageMeta(page.meta, 'theory of change page'),
+    meta: pageMeta(page.meta),
     hero: {
       title: page.hero.title,
       lead: texts(page.hero.lead, 'theory of change hero lead'),

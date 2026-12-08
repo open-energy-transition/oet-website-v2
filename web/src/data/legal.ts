@@ -23,7 +23,7 @@ export const loadLegalPage = async (
     throw new Error(`Expected one published page with slug "${slug}", found ${docs.length}`)
   const [doc] = docs
   return {
-    meta: pageMeta(doc.meta, `page ${slug}`),
+    meta: pageMeta(doc.meta),
     tag: doc.tag,
     title: doc.title,
     body: richHtml(doc.bodyHtml, `Page ${slug} body`),

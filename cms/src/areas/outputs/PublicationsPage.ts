@@ -2,7 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { draftGlobalRead } from '../../access'
 import { draftVersions, globalPreviewOptions } from '../../preview'
-import { seo, shareImage, text, textarea } from '../../fields'
+import { seo, text, textarea } from '../../fields'
 import { heroImages, typeLabels } from './fields'
 
 export const PublicationsPage: GlobalConfig = {
@@ -60,29 +60,7 @@ export const PublicationsPage: GlobalConfig = {
         },
         {
           label: 'Search and sharing',
-          fields: [
-            seo(),
-            shareImage({
-              name: 'shareImageAcademic',
-              label: 'Share image: academic publications',
-              page: 'For /outputs/academic-publications only.',
-            }),
-            shareImage({
-              name: 'shareImageBlogs',
-              label: 'Share image: blogs',
-              page: 'For /outputs/blogs only.',
-            }),
-            shareImage({
-              name: 'shareImagePolicyBriefs',
-              label: 'Share image: policy briefs',
-              page: 'For /outputs/policy-briefs only.',
-            }),
-            shareImage({
-              name: 'shareImageReports',
-              label: 'Share image: reports',
-              page: 'For /outputs/reports only.',
-            }),
-          ],
+          fields: [seo()],
         },
       ],
     },

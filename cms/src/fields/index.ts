@@ -14,9 +14,6 @@ import type {
 import { htmlConverters } from '../editor'
 import { encodeEmail } from '../hooks/encodeEmail'
 import { iconNames } from './iconNames'
-import { shareImage } from './shareImage'
-
-export { shareImage }
 
 type Common = { required: boolean; label?: string; description?: string }
 
@@ -188,25 +185,13 @@ export const richText = (name: string, options: Common): [RichTextField, Field] 
   }),
 ]
 
-const searchTexts = (): Field[] => [
-  text('title', { required: true, description: 'Browser tab and search result title.' }),
-  textarea('description', { required: true, description: 'Search result description.' }),
-]
-
-export const defaultSeo = (): GroupField => ({
-  name: 'meta',
-  type: 'group',
-  label: 'Search and sharing',
-  fields: searchTexts(),
-})
-
 export const seo = (): GroupField => ({
   name: 'meta',
   type: 'group',
   label: 'Search and sharing',
   fields: [
-    ...searchTexts(),
-    shareImage({ name: 'shareImage', label: 'Share image', page: 'For this page only.' }),
+    text('title', { required: true, description: 'Browser tab and search result title.' }),
+    textarea('description', { required: true, description: 'Search result description.' }),
   ],
 })
 
