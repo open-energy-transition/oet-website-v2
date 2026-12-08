@@ -41,7 +41,8 @@ type Cell =
   | { kind: 'count'; value: string; label: string; tone: 'outline' | 'glass' }
 
 type HeroPlacement =
-  | { layout: 'photo-centered' | 'centered-dark' }
+  | { layout: 'photo-centered' }
+  | { layout: 'centered-dark'; scrollCue: string }
   | { layout: 'map-bottom-left' | 'listing'; chipsBottomMobile: 30 | 42 | 62 }
   | {
       layout: 'photo-left' | 'map-left' | 'illustration-left'
@@ -112,6 +113,7 @@ export const heroes: Hero[] = [
   {
     id: 'theory-of-change',
     layout: 'centered-dark',
+    scrollCue: 'Scroll Down',
     title: 'Our Theory of Change:\nDriving Global Impact',
     titleSize: 'display-2',
     titleSizeMobile: 'display-5',
