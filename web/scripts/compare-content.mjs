@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { extract } from './page-content.mjs'
 
 const [, , folder, origin, ...filters] = process.argv
 if (!folder || !origin)
@@ -12,38 +13,6 @@ const walk = (directory) =>
     const path = join(directory, entry)
     return statSync(path).isDirectory() ? walk(path) : [path]
   })
-
-const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
-
-const decode = (value) =>
-  value
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&([a-z]+);/g, (match, name) => (name in entities ? entities[name] : match))
-
-const attributes = (html, tag, name) =>
-  [...html.matchAll(new RegExp(`<${tag}\\b[^>]*?\\s${name}="([^"]*)"`, 'g'))].map((match) =>
-    decode(match[1]),
-  )
-
-const extract = (html) => {
-  const title = /<title>([\s\S]*?)<\/title>/.exec(html)
-  const description = /<meta name="description" content="([^"]*)"/.exec(html)
-  const body = html
-    .replace(/<head[\s\S]*?<\/head>/g, '')
-    .replace(/<(script|style|svg|template|noscript)\b[\s\S]*?<\/\1>/g, '')
-  const text = decode(body.replace(/<[^>]+>/g, '\n'))
-    .split('\n')
-    .map((line) => line.replace(/\s+/g, ' ').trim())
-    .filter((line) => line !== '')
-  return [
-    `title: ${title ? decode(title[1]) : ''}`,
-    `description: ${description ? decode(description[1]) : ''}`,
-    ...text,
-    ...attributes(body, 'a', 'href').map((value) => `href: ${value}`),
-    ...attributes(body, 'img', 'alt').map((value) => `alt: ${value}`),
-  ]
-}
 
 const diff = (before, after) => {
   const rows = before.length + 1
