@@ -15,7 +15,7 @@ cp .env.example .env              # then edit; see "Environment variables"
 docker compose up -d              # Postgres 16 on localhost:5433, data in ./database
 pnpm install
 pnpm migrate                      # create the schema from src/migrations
-pnpm seed                         # admin user and the Figma content
+pnpm seed
 pnpm dev                          # http://localhost:3000/admin
 ```
 
@@ -59,7 +59,7 @@ src/
   migrations/            generated migrations; applied in production by `pnpm migrate`
   seed/                  seed entry point (`index.ts`) and the `core` step (admin user)
   old-site-import/       one-off import from the live site's public REST API
-seed/                    seed content (JSON) and assets
+seed/                    optional local content and assets extracted from the seed archive
 scripts/copy-types.mjs   copies src/payload-types.ts to ../web/src/lib/payload-types.ts
 ```
 
@@ -86,7 +86,7 @@ API keys are enabled on users (`auth.useAPIKey`). The website's preview uses the
 | `pnpm migrate:create <name>` | Generate a migration from the schema difference |
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` and copy it to the website |
 | `pnpm generate:importmap` | Regenerate the admin import map after adding or moving custom admin components |
-| `pnpm seed` | Seed the admin user and content; see [Seeding](#seeding) |
+| `pnpm seed` | Create the admin account. See [Seeding](#seeding) for optional content |
 | `pnpm import:old-site` | Import partners, projects, publications and team from the live site; see below |
 | `pnpm format` | Prettier |
 
@@ -104,14 +104,21 @@ Adding a **required** field to a table that already has rows fails with `NOT NUL
 
 ## Seeding
 
-`pnpm seed` runs these areas in order: `core` (admin user), `organization`, `catalog`, `events`, `outputs`, `site`. Limit it with `SEED_AREAS`:
+With `SEED_AREAS` unset, `pnpm seed` runs only `core`. It creates the admin account if the email is new. An empty CMS still needs published content before you can run the website.
+
+The sample content is stored separately in `oet-cms-seed-aec75ba.zip`. You can recreate the archive from a clone with the original history by running this at the repository root.
 
 ```bash
-SEED_AREAS=core pnpm seed           # only the admin user
-SEED_AREAS=core,site pnpm seed
+git archive --format=zip --output=../oet-cms-seed-aec75ba.zip aec75ba cms/seed
 ```
 
-The seed is idempotent: running it again does not create duplicates. However, it **overwrites seeded documents with the seed content**. Never run the content areas against a database that editors have changed, such as staging or production. On those databases, use `SEED_AREAS=core` at most.
+Extract the archive at the repository root to restore `cms/seed/content/` and `cms/seed/assets/`. Git ignores both directories. To populate a fresh local database, run the following in `cms/` with the deploy hook unset.
+
+```bash
+SEED_AREAS=core,organization,catalog,events,outputs,site pnpm seed
+```
+
+You can select a subset of areas in `SEED_AREAS`. They run in the order shown above. Content seeding **overwrites seeded documents**. Use only `core` on staging, production or any database with editorial changes.
 
 Other rules:
 

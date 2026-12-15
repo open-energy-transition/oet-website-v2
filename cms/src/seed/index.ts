@@ -7,6 +7,7 @@ import { seed as seedOutputs } from '../areas/outputs/seed'
 import { seed as seedSite } from '../areas/site/seed'
 import config from '../payload.config'
 import { seed as seedCore } from './core'
+import { requireSeedData } from './lib'
 
 const steps: [string, (payload: Payload) => Promise<void>][] = [
   ['core', seedCore],
@@ -18,10 +19,12 @@ const steps: [string, (payload: Payload) => Promise<void>][] = [
 ]
 
 const requested = process.env.SEED_AREAS
-const selected = requested ? requested.split(',') : steps.map(([name]) => name)
+const selected = requested === undefined ? ['core'] : requested.split(',')
 
 for (const name of selected)
   if (!steps.some(([step]) => step === name)) throw new Error(`Unknown seed area: ${name}`)
+
+if (selected.some((name) => name !== 'core')) requireSeedData()
 
 const payload = await getPayload({ config })
 

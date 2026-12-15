@@ -60,7 +60,7 @@ Content today: 54 team members, 54 partners, 31 published projects, 21 publicati
 
 On first setup, copy each app's `.env.example` to `.env` and install dependencies with `pnpm install` in both `cms/` and `web/`. Configure the CMS to use local Postgres and point the frontend at the local CMS.
 
-1. In `cms/`, start Postgres with `docker compose up -d`. For a new local database, run `pnpm migrate` and `pnpm seed`, then start Payload with `pnpm dev`. The admin opens at `http://localhost:3000/admin`. [CMS setup and environment variables](cms/README.md)
+1. In `cms/`, start Postgres with `docker compose up -d`. For a new local database, run `pnpm migrate` and `pnpm seed` to create the schema and admin account. Follow the [content setup](cms/README.md#seeding) before starting the website. Start Payload with `pnpm dev` and open `http://localhost:3000/admin`. [CMS setup and environment variables](cms/README.md)
 2. In a second terminal, run `pnpm dev` from `web/` and open `http://localhost:4321`. Reload the page to see content edits. Restart the Astro dev server after adding or replacing media. [Web setup and media handling](web/README.md)
 
 ### How to verify a change

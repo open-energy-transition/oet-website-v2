@@ -35,16 +35,18 @@ pnpm 11 refuses packages published less than 24 hours ago (`minimumReleaseAge`).
 
 ## Quick start
 
+`pnpm seed` creates the CMS admin account only by default. For a fresh local database, follow the [optional content setup](cms/README.md#seeding) after migration and before starting the website.
+
 ```bash
 corepack enable
 
-# 1. CMS: database, schema, content
+# 1. CMS: database, schema, admin
 cd cms
 cp .env.example .env               # fill in the values; see cms/README.md
 docker compose up -d               # Postgres 16 on localhost:5433
 pnpm install
 pnpm migrate
-pnpm seed                          # admin user + Figma content
+pnpm seed
 pnpm dev                           # http://localhost:3000/admin
 
 # 2. Website, in a second terminal
@@ -54,7 +56,7 @@ pnpm install
 pnpm dev                           # http://localhost:4321
 ```
 
-The website needs the CMS running for `dev` and `build`, but not for `check`.
+Website development and builds require a running CMS with published content. `pnpm check` works without a CMS.
 
 ## Validation before a pull request
 
