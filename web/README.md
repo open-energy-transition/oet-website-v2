@@ -6,7 +6,7 @@ The public site: Astro 7 with Tailwind 4 and TypeScript (strict), and no client 
 
 - Node.js 22 (`>=22.12.0 <23`)
 - pnpm 11 through Corepack (`corepack enable`)
-- A running CMS: `dev` and `build` read content, media and redirects from it. Set it up first with [`../cms/README.md`](../cms/README.md)
+- A running CMS with published content. For a fresh local database, follow the [CMS setup](../cms/README.md) and [content seeding instructions](../cms/README.md#seeding) first.
 
 ## Local development
 

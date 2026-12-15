@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,6 +16,11 @@ import type {
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const contentDir = path.resolve(dirname, '../../seed/content')
 const assetRoot = path.resolve(dirname, '../../seed/assets')
+
+export const requireSeedData = () => {
+  if (!existsSync(contentDir) || !existsSync(assetRoot))
+    throw new Error('Extract the CMS seed archive at the repository root before seeding content.')
+}
 
 export interface Asset {
   __asset: string
