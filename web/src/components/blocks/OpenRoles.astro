@@ -1,0 +1,33 @@
+---
+import JobCard from '../cards/JobCard.astro'
+import { loadOpenRoles } from '../../data/openRoles'
+import type { Locale } from '../../i18n/config'
+import { t } from '../../i18n/ui'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const roles = await loadOpenRoles()
+const rowLine =
+  'lg:nth-[3n+1]:before:absolute lg:nth-[3n+1]:before:top-0 lg:nth-[3n+1]:before:left-0 lg:nth-[3n+1]:before:h-px lg:nth-[3n+1]:before:w-[300%] lg:nth-[3n+1]:before:bg-neutral-100'
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=300')
+---
+
+<oet-open-roles data-count={roles.length} class="block">
+  {roles.length === 0 ? (
+    <p class="text-body-lg border-t border-neutral-100 px-[19px] py-10 text-neutral-800">
+      {t(locale, 'job.none')}
+    </p>
+  ) : (
+    <ul class="-ml-px grid grid-cols-1 gap-y-5 lg:-mr-px lg:grid-cols-3">
+      {roles.map((role) => (
+        <li class:list={['relative min-w-0', rowLine]}>
+          <JobCard {...role} locale={locale} />
+        </li>
+      ))}
+    </ul>
+  )}
+</oet-open-roles>

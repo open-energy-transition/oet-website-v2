@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+import logo from '../assets/brand/oet-logo-colour.svg?url&no-inline'
+import mark from '../assets/brand/oet-mark-colour.svg?url&no-inline'
+import gridMap from '../assets/not-found/grid-map.webp'
+import Button from '../components/ui/Button.astro'
+import { defaultLocale } from '../i18n/config'
+import { t } from '../i18n/ui'
+import '../styles/global.css'
+
+const home = getRelativeLocaleUrl(defaultLocale, '')
+const title = t(defaultLocale, 'notFound.title')
+---
+
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} | Open Energy Transition</title>
+  </head>
+  <body class="relative isolate flex min-h-svh flex-col overflow-x-clip">
+    <Image
+      src={gridMap}
+      alt=""
+      widths={[1024, 1400, 2100, 2800]}
+      sizes="(min-width: 1024px) max(100vw, 180vh), 1024px"
+      loading="eager"
+      class="map pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[78%_50%]"
+    />
+    <div class="mx-auto flex w-full max-w-page flex-1 flex-col px-5 pt-5 pb-10 lg:px-10 lg:pt-10">
+      <header class="flex h-[62px] shrink-0 items-stretch rounded-sm bg-neutral-50 ring-1 ring-neutral-200 ring-inset lg:px-5">
+        <a
+          href={home}
+          aria-label={t(defaultLocale, 'nav.home')}
+          class="flex items-center border-r border-neutral-200 px-5 focus-inset max-lg:pl-3 lg:pl-0"
+        >
+          <picture>
+            <source media="(min-width: 1024px)" srcset={logo} width="142" height="33" />
+            <img src={mark} alt="" width="83" height="32" />
+          </picture>
+        </a>
+      </header>
+      <main class="flex flex-1 flex-col items-start justify-end pt-16 lg:justify-center lg:px-5">
+        <p class="text-[clamp(7rem,30vw,9rem)] leading-none font-semibold tracking-[-0.05em] text-brand-500 lg:text-[clamp(9rem,24svh,16rem)]">
+          404
+        </p>
+        <h1 class="mt-4 text-display-3 font-medium text-neutral-950 lg:text-display-2">{title}</h1>
+        <p class="mt-4 max-w-md text-body-lg text-balance text-neutral-700">
+          {t(defaultLocale, 'notFound.description')}
+        </p>
+        <Button
+          href={home}
+          label={t(defaultLocale, 'notFound.home')}
+          variant="primary"
+          size="lg"
+          arrow={true}
+          newTab={false}
+          class="mt-8"
+        />
+      </main>
+    </div>
+  </body>
+</html>
+
+<style>
+  .map {
+    opacity: 0.35;
+    mask-image: linear-gradient(to bottom, black 25%, transparent 60%);
+  }
+
+  @media (width >= 64rem) {
+    .map {
+      opacity: 0.45;
+      mask-image: linear-gradient(to right, transparent 40%, black 70%);
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+<script>
+  import { decodeEmail } from '../../lib/emailCode'
+
+  const codeOf = (element: HTMLElement): string => {
+    const code = element.dataset.email
+    if (!code) throw new Error('data-email is empty')
+    return code
+  }
+
+  const restoreLink = (event: Event) => {
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest<HTMLAnchorElement>('a[data-email]')
+    if (link === null) return
+    link.href = `mailto:${decodeEmail(codeOf(link))}`
+    link.removeAttribute('data-email')
+  }
+
+  for (const type of ['pointerover', 'touchstart', 'focusin', 'contextmenu', 'click'])
+    document.addEventListener(type, restoreLink, { capture: true, passive: true })
+
+  for (const text of document.querySelectorAll<HTMLElement>('span[data-email]')) {
+    text.replaceWith(decodeEmail(codeOf(text)))
+  }
+</script>

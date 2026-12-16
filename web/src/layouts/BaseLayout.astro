@@ -1,0 +1,146 @@
+---
+import { getAbsoluteLocaleUrl } from 'astro:i18n'
+import '../styles/global.css'
+import ConsentManager from '../components/layout/ConsentManager.astro'
+import EmailLinks from '../components/layout/EmailLinks.astro'
+import LivePreview from '../components/layout/LivePreview.astro'
+import PreviewMissing from '../components/layout/PreviewMissing.astro'
+import Preloader from '../components/layout/Preloader.astro'
+import SiteFooter from '../components/layout/SiteFooter.astro'
+import SiteHeader from '../components/layout/SiteHeader.astro'
+import { loadFooter } from '../data/footer'
+import { loadNavigation, type HeaderTheme } from '../data/navigation'
+import { loadSiteSettings } from '../data/site'
+import { defaultLocale, locales, type Locale } from '../i18n/config'
+import { t } from '../i18n/ui'
+import { indexingEnabled } from '../lib/indexing'
+import linkPreview from '../assets/share/link-preview.jpg'
+import { shareImageTags } from '../lib/shareImage'
+import { shareOrigin } from '../lib/shareOrigin'
+
+interface Props {
+  title: string | null
+  description: string | null
+  shareType: 'website' | 'article'
+  headerTheme: HeaderTheme
+  initialHeaderTheme: HeaderTheme
+}
+
+const {
+  title: pageTitle,
+  description: pageDescription,
+  shareType,
+  headerTheme,
+  initialHeaderTheme,
+} = Astro.props
+const locale = locales.find((code) => code === Astro.currentLocale)
+if (!locale) throw new Error(`Unsupported locale: ${Astro.currentLocale}`)
+const [navigation, footer, settings] = await Promise.all([
+  loadNavigation(locale),
+  loadFooter(locale),
+  loadSiteSettings(locale),
+])
+const title = pageTitle === null ? settings.meta.title : pageTitle
+const description = pageDescription === null ? settings.meta.description : pageDescription
+
+const indexing = indexingEnabled()
+const previewPage = Astro.url.pathname.startsWith('/preview/')
+
+const ogLocales: Record<Locale, string> = { en: 'en_US' }
+const withoutTrailingSlash = (url: string) => {
+  const parsed = new URL(url)
+  if (parsed.pathname !== '/') parsed.pathname = parsed.pathname.replace(/\/$/, '')
+  return parsed.href
+}
+const canonical = withoutTrailingSlash(new URL(Astro.url.pathname, Astro.site).href)
+const localePath = Astro.url.pathname.replace(/^\//, '')
+const alternates = locales.map((code) => ({
+  code,
+  href: withoutTrailingSlash(getAbsoluteLocaleUrl(code, localePath)),
+}))
+const defaultAlternate = alternates.find(({ code }) => code === defaultLocale)
+if (!defaultAlternate) throw new Error(`No alternate URL for ${defaultLocale}`)
+const shareImage = previewPage
+  ? null
+  : shareImageTags(
+      { image: linkPreview, alt: t(locale, 'share.image.alt'), what: 'link preview image' },
+      shareOrigin({
+        dev: import.meta.env.DEV,
+        page: Astro.url,
+        site: Astro.site,
+        environment: process.env,
+      }),
+    )
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: settings.name,
+  url: new URL('/', Astro.site).href,
+  sameAs: settings.profiles,
+}
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!indexing && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    {alternates.map(({ code, href }) => (
+      <link rel="alternate" hreflang={code} href={href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={defaultAlternate.href} />
+    <meta property="og:type" content={shareType} />
+    <meta property="og:site_name" content={settings.name} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {shareImage && (
+      <>
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta property="og:image" content={shareImage.url} />
+        <meta property="og:image:type" content={shareImage.type} />
+        <meta property="og:image:width" content={String(shareImage.width)} />
+        <meta property="og:image:height" content={String(shareImage.height)} />
+        <meta property="og:image:alt" content={shareImage.alt} />
+        <meta name="twitter:image" content={shareImage.url} />
+        <meta name="twitter:image:alt" content={shareImage.alt} />
+      </>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <Preloader />
+    <a href="#main" class="skip-link">
+      {t(locale, 'nav.skip')}
+    </a>
+    <SiteHeader
+      navigation={navigation}
+      theme={headerTheme}
+      initialTheme={initialHeaderTheme}
+      locale={locale}
+      locales={locales}
+    />
+    <slot />
+    <SiteFooter content={footer} locale={locale} />
+    <EmailLinks />
+    {previewPage ? (
+      <>
+        <PreviewMissing />
+        <LivePreview serverUrl={import.meta.env.PAYLOAD_URL} />
+      </>
+    ) : (
+      <ConsentManager
+        texts={settings.consent}
+        tagManagerId={settings.tagManagerId}
+        locale={locale}
+      />
+    )}
+  </body>
+</html>
