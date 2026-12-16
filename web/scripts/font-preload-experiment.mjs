@@ -1,21 +1,10 @@
 import { createServer } from 'node:http'
-import { assetPath, fetchPath, isLocalPath } from './font-experiment-origin.mjs'
+import { experimentAssets, fetchPath, isLocalPath } from './font-experiment-origin.mjs'
 
 const response = await fetchPath('/')
 if (!response.ok) throw new Error(`Home answered ${response.status}`)
 const html = await response.text()
-const styles = [...html.matchAll(/href="([^"]+\.css)"/g)].map((match) => match[1])
-const fonts = new Set()
-for (const style of styles) {
-  const path = assetPath(style)
-  const stylesheet = await fetchPath(path)
-  if (!stylesheet.ok) throw new Error(`Stylesheet answered ${stylesheet.status}`)
-  const css = await stylesheet.text()
-  for (const match of css.matchAll(/url\(([^)]+latin-wght-normal[^)]+\.woff2)\)/g))
-    fonts.add(assetPath(match[1].replaceAll('"', '').replaceAll("'", ''), path))
-}
-if (fonts.size !== 1) throw new Error(`Expected one Latin variable font, found ${fonts.size}`)
-const [font] = fonts
+const { assets, font } = await experimentAssets(html)
 const preloaded = html.replace(
   '</head>',
   `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}"></head>`,
@@ -34,8 +23,14 @@ createServer(async (request, reply) => {
     reply.end(request.url === '/preload' ? preloaded : html)
     return
   }
+  const loadAsset = assets.get(request.url)
+  if (!loadAsset) {
+    reply.writeHead(404)
+    reply.end('Unknown experiment asset')
+    return
+  }
   try {
-    const upstream = await fetchPath(request.url)
+    const upstream = await loadAsset()
     const headers = Object.fromEntries(upstream.headers)
     delete headers['content-encoding']
     delete headers['content-length']
