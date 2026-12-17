@@ -1,4 +1,4 @@
-import type { Block, GlobalConfig } from 'payload'
+import type { Block, GlobalConfig, GroupField, TextField } from 'payload'
 
 import { globalRead } from '../../access'
 import { href, link, links, select, text, textarea } from '../../fields'
@@ -81,6 +81,59 @@ const servicesGroupBlock: Block = {
   ],
 }
 
+const whenShown = (field: TextField): TextField => ({
+  ...field,
+  admin: {
+    ...field.admin,
+    condition: (_data, siblingData) => siblingData.enabled === true,
+  },
+})
+
+const announcement: GroupField = {
+  name: 'announcement',
+  type: 'group',
+  label: 'Announcement banner',
+  admin: {
+    description:
+      'Thin bar above the navigation on every page, for example for a launch or a webinar. The whole bar is one link and scrolls away with the page.',
+  },
+  fields: [
+    {
+      name: 'enabled',
+      type: 'checkbox',
+      label: 'Show the banner',
+      admin: { description: 'Untick to remove the banner from the site. The texts are kept.' },
+    },
+    whenShown(
+      text('badge', {
+        required: true,
+        label: 'Badge',
+        description: 'One short word in front of the text, for example "New".',
+      }),
+    ),
+    whenShown(
+      text('text', {
+        required: true,
+        label: 'Text',
+        description: 'One sentence. Up to about 70 characters fit on two lines on a phone.',
+      }),
+    ),
+    {
+      type: 'row',
+      fields: [
+        whenShown(
+          text('linkLabel', {
+            required: true,
+            label: 'Link label',
+            description: 'Underlined words after the text, for example "Visit the website".',
+          }),
+        ),
+        whenShown(href('href', { required: true, label: 'Link target' })),
+      ],
+    },
+  ],
+}
+
 export const SiteHeader: GlobalConfig = {
   slug: 'site-header',
   label: 'Header and navigation',
@@ -88,9 +141,10 @@ export const SiteHeader: GlobalConfig = {
   admin: {
     group: 'Site',
     description:
-      'Navigation of the desktop bar and the mobile menu. The legal links, the cookie-settings label and the copyright line of the mobile menu are edited once, in Footer.',
+      'Announcement banner, and navigation of the desktop bar and the mobile menu. The legal links, the cookie-settings label and the copyright line of the mobile menu are edited once, in Footer.',
   },
   fields: [
+    announcement,
     {
       name: 'menu',
       type: 'blocks',

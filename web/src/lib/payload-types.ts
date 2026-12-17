@@ -4049,13 +4049,38 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
- * Navigation of the desktop bar and the mobile menu. The legal links, the cookie-settings label and the copyright line of the mobile menu are edited once, in Footer.
+ * Announcement banner, and navigation of the desktop bar and the mobile menu. The legal links, the cookie-settings label and the copyright line of the mobile menu are edited once, in Footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-header".
  */
 export interface SiteHeader {
   id: number;
+  /**
+   * Thin bar above the navigation on every page, for example for a launch or a webinar. The whole bar is one link and scrolls away with the page.
+   */
+  announcement?: {
+    /**
+     * Untick to remove the banner from the site. The texts are kept.
+     */
+    enabled?: boolean | null;
+    /**
+     * One short word in front of the text, for example "New".
+     */
+    badge?: string | null;
+    /**
+     * One sentence. Up to about 70 characters fit on two lines on a phone.
+     */
+    text?: string | null;
+    /**
+     * Underlined words after the text, for example "Visit the website".
+     */
+    linkLabel?: string | null;
+    /**
+     * Site path (/services), anchor (#team), full URL (https://…) or mailto: address.
+     */
+    href?: string | null;
+  };
   /**
    * One list for both menus, in the order the entries appear. Each link group says how it shows on desktop and on mobile, so links that are the same are entered once.
    */
@@ -6125,6 +6150,15 @@ export interface HomePageSelect<T extends boolean = true> {
  * via the `definition` "site-header_select".
  */
 export interface SiteHeaderSelect<T extends boolean = true> {
+  announcement?:
+    | T
+    | {
+        enabled?: T;
+        badge?: T;
+        text?: T;
+        linkLabel?: T;
+        href?: T;
+      };
   menu?:
     | T
     | {

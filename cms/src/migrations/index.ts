@@ -15,6 +15,7 @@ import * as migration_20261130_051108_team_member_optional_fields from './202611
 import * as migration_20261130_145526_share_image from './20261130_145526_share_image';
 import * as migration_20261203_040041_external_outputs from './20261203_040041_external_outputs';
 import * as migration_20261208_141428_remove_share_image from './20261208_141428_remove_share_image';
+import * as migration_20261217_062038_site_header_announcement from './20261217_062038_site_header_announcement';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261208_141428_remove_share_image.up,
     down: migration_20261208_141428_remove_share_image.down,
-    name: '20261208_141428_remove_share_image'
+    name: '20261208_141428_remove_share_image',
+  },
+  {
+    up: migration_20261217_062038_site_header_announcement.up,
+    down: migration_20261217_062038_site_header_announcement.down,
+    name: '20261217_062038_site_header_announcement'
   },
 ];
