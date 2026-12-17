@@ -1,0 +1,42 @@
+---
+import type { Announcement, HeaderTheme } from '../../data/navigation'
+import type { Locale } from '../../i18n/config'
+import { t } from '../../i18n/ui'
+import ArrowRight from '../../icons/arrow-right.svg'
+
+interface Props {
+  content: Announcement
+  headerTheme: HeaderTheme
+  locale: Locale
+}
+
+const { content, headerTheme, locale } = Astro.props
+---
+
+<aside
+  aria-label={t(locale, 'announcement.label')}
+  class="relative z-20 bg-neutral-950"
+  data-announcement
+  data-header-theme={headerTheme}
+>
+  <a
+    href={content.href}
+    class="focus-inset group text-body-xs lg:text-body-sm mx-auto flex min-h-10 w-full max-w-page items-center justify-center gap-3 px-5 py-2 font-medium text-neutral-50 lg:px-10"
+  >
+    <span class="bg-brand-500 text-body-xs shrink-0 rounded-sm px-2 py-1 font-semibold">
+      {content.badge}
+    </span>
+    <span>
+      {content.text}
+      <span class="inline-flex items-center gap-2 whitespace-nowrap lg:ml-3">
+        <span class="underline underline-offset-4 group-hover:decoration-2">
+          {content.linkLabel}
+        </span>
+        <ArrowRight
+          aria-hidden="true"
+          class="h-2 w-[14px] transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+        />
+      </span>
+    </span>
+  </a>
+</aside>

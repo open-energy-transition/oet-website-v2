@@ -199,8 +199,10 @@ const titleSizesMobile: Record<Common['titleSizeMobile'], string> = {
   'display-5': 'text-display-5',
 }
 
-const screenHeight = 'h-[800px] lg:h-[clamp(560px,calc(100svh_-_40px),780px)]'
-const photoHeight = 'h-[800px] lg:h-[clamp(max(560px,38vw),calc(100svh_-_40px),max(780px,41vw))]'
+const screenHeight =
+  'h-[800px] lg:h-[clamp(560px,calc(100svh_-_40px_-_var(--announcement-height)),780px)]'
+const photoHeight =
+  'h-[800px] lg:h-[clamp(max(560px,38vw),calc(100svh_-_40px_-_var(--announcement-height)),max(780px,41vw))]'
 const leftHeight =
   person === null ? 'min-h-[573px] lg:min-h-[553px]' : 'min-h-[676px] lg:min-h-[553px]'
 const heights: Record<Layout, string> = {
