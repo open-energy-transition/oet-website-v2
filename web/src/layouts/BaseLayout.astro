@@ -1,6 +1,7 @@
 ---
 import { getAbsoluteLocaleUrl } from 'astro:i18n'
 import '../styles/global.css'
+import AnnouncementBar from '../components/layout/AnnouncementBar.astro'
 import ConsentManager from '../components/layout/ConsentManager.astro'
 import EmailLinks from '../components/layout/EmailLinks.astro'
 import LivePreview from '../components/layout/LivePreview.astro'
@@ -120,6 +121,13 @@ const organization = {
     <a href="#main" class="skip-link">
       {t(locale, 'nav.skip')}
     </a>
+    {navigation.announcement && (
+      <AnnouncementBar
+        content={navigation.announcement}
+        headerTheme={initialHeaderTheme}
+        locale={locale}
+      />
+    )}
     <SiteHeader
       navigation={navigation}
       theme={headerTheme}

@@ -42,11 +42,11 @@ const burgerCell = `group w-[38px] rounded-r-sm text-(--h-burger) shadow-[inset_
 
 <oet-header
   role="banner"
-  class="pointer-events-none fixed inset-x-0 top-5 z-50 block lg:top-10"
+  class="pointer-events-none sticky inset-x-0 top-0 z-50 block h-0"
   data-theme={initialTheme}
   data-default-theme={theme}
 >
-  <div class="mx-auto w-full max-w-page px-5 lg:px-10">
+  <div class="mx-auto w-full max-w-page px-5 pt-5 lg:px-10 lg:pt-10">
     <div
       class="pointer-events-auto relative flex h-[62px] rounded-sm bg-(--h-bg) backdrop-blur-[6px] ring-1 ring-(--h-frame) transition-[background-color,box-shadow] duration-300 ease-out ring-inset motion-reduce:transition-none lg:px-5"
       data-bar
@@ -334,6 +334,11 @@ const burgerCell = `group w-[38px] rounded-r-sm text-(--h-burger) shadow-[inset_
     --h-logo-dark: none;
   }
 
+  oet-header[data-menu-open],
+  oet-header:has([data-mobile-menu]:target) {
+    position: fixed;
+  }
+
   oet-header[data-menu-open] [data-mobile-menu] {
     display: block;
   }
@@ -410,8 +415,7 @@ const burgerCell = `group w-[38px] rounded-r-sm text-(--h-burger) shadow-[inset_
       }
 
       const watch = () => {
-        const { top, height } = bar.getBoundingClientRect()
-        const line = Math.max(Math.round(top + height / 2), 0)
+        const line = Math.round(bar.offsetTop + bar.offsetHeight / 2)
         const below = Math.max(innerHeight - line - 1, 0)
         this.#observer.disconnect()
         visible.clear()

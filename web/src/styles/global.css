@@ -160,9 +160,17 @@
     }
   }
 
+  :root {
+    --announcement-height: 0px;
+  }
+
   @media (width >= 64rem) {
     html {
       scroll-padding-top: 122px;
+    }
+
+    :root:has([data-announcement]) {
+      --announcement-height: 40px;
     }
   }
 

@@ -1,6 +1,6 @@
 import type { ImageMetadata } from 'astro'
 import type { Locale } from '../i18n/config'
-import { findAll, findGlobal, required } from '../lib/cms'
+import { findAll, findGlobal, required, type GlobalDoc } from '../lib/cms'
 import { image } from '../lib/media'
 import { routes } from './routes'
 
@@ -45,7 +45,15 @@ export type NavGroup = NavListGroup | NavMegaGroup
 
 export type MobileNavEntry = NavGroup | NavDirectLink
 
+export interface Announcement {
+  badge: string
+  text: string
+  linkLabel: string
+  href: string
+}
+
 export interface Navigation {
+  announcement: Announcement | null
   desktop: NavGroup[]
   mobile: MobileNavEntry[]
   contact: NavLink
@@ -86,6 +94,16 @@ export const loadServiceLinks = async (locale: Locale): Promise<NavServiceLink[]
 
 export const serviceLinksByColumn = (services: NavServiceLink[]): NavServiceLink[] =>
   byColumn(services, SERVICE_COLUMNS)
+
+const announcementOf = ({ announcement }: GlobalDoc<'site-header'>): Announcement | null => {
+  if (!announcement?.enabled) return null
+  return {
+    badge: required(announcement.badge, 'announcement badge'),
+    text: required(announcement.text, 'announcement text'),
+    linkLabel: required(announcement.linkLabel, 'announcement link label'),
+    href: required(announcement.href, 'announcement link target'),
+  }
+}
 
 export const loadNavigation = async (locale: Locale): Promise<Navigation> => {
   const [header, footer, services] = await Promise.all([
@@ -135,6 +153,7 @@ export const loadNavigation = async (locale: Locale): Promise<Navigation> => {
   })
 
   return {
+    announcement: announcementOf(header),
     desktop: entries.flatMap((entry) => entry.desktop),
     mobile: entries.flatMap((entry) => entry.mobile),
     contact: { label: header.contact.label, href: header.contact.href },
