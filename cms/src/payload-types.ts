@@ -1023,6 +1023,12 @@ export interface Service {
         }[]
       | null;
   };
+  related?: {
+    /**
+     * Optional. Comes first in the carousel, before the newest project. Only projects that name this service can be chosen.
+     */
+    pinned?: (number | null) | Project;
+  };
   cta: {
     /**
      * Heading of the banner. A line break here is a line break on the site.
@@ -3244,6 +3250,11 @@ export interface ServicesSelect<T extends boolean = true> {
               text?: T;
               id?: T;
             };
+      };
+  related?:
+    | T
+    | {
+        pinned?: T;
       };
   cta?:
     | T

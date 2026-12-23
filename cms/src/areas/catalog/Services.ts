@@ -225,6 +225,25 @@ export const Services: CollectionConfig = {
           ],
         },
         {
+          name: 'related',
+          label: 'Page: related projects',
+          description:
+            'Carousel of the projects that name this service under Classification, newest start date first.',
+          fields: [
+            {
+              name: 'pinned',
+              type: 'relationship',
+              relationTo: 'projects',
+              label: 'Pinned project',
+              filterOptions: ({ id }) => (id === undefined ? true : { services: { in: [id] } }),
+              admin: {
+                description:
+                  'Optional. Comes first in the carousel, before the newest project. Only projects that name this service can be chosen.',
+              },
+            },
+          ],
+        },
+        {
           name: 'cta',
           label: 'Page: closing banner',
           description:
