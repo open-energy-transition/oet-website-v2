@@ -145,10 +145,15 @@ const hrefFor = (page: number) => `?page=${page}#${intro.id}`
                       category={{ label: row.category.label, tone: row.category.tone }}
                       name={tool.name}
                       description={tool.description}
+                      license={
+                        tool.license === null
+                          ? null
+                          : { label: t(locale, 'tool.license'), name: tool.license }
+                      }
                       source={{ label: t(locale, 'tool.source'), href: tool.sourceHref }}
                       website={{ label: t(locale, 'tool.website'), href: tool.websiteHref }}
                       github={{ label: t(locale, 'tool.github'), href: tool.githubHref }}
-                      class="w-full lg:h-[360px]"
+                      class="w-full lg:min-h-[360px]"
                     />
                   </li>
                 ))}

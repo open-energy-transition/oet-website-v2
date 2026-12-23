@@ -10,13 +10,23 @@ interface Props {
   category: { label: string; tone: Tone }
   name: string
   description: string[]
+  license: { label: string; name: string } | null
   source: Link
   website: Link
   github: Link
   class?: string
 }
 
-const { category, name, description, source, website, github, class: className } = Astro.props
+const {
+  category,
+  name,
+  description,
+  license,
+  source,
+  website,
+  github,
+  class: className,
+} = Astro.props
 
 const iconLinks = [
   { link: website, Icon: GlobeLines },
@@ -40,6 +50,11 @@ const iconLinks = [
       ))}
     </div>
   </div>
+  {license !== null && (
+    <p class="text-body-sm font-medium text-neutral-600">
+      {license.label}: {license.name}
+    </p>
+  )}
   <div class="text-brand-500 flex w-full items-center gap-[6px]">
     <p class="text-body-sm min-w-0 flex-1 truncate font-medium">
       <a href={source.href} class="focus-inset underline decoration-from-font hover:text-brand-600">
