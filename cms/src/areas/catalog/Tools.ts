@@ -41,6 +41,12 @@ export const Tools: CollectionConfig = {
       minRows: 1,
       description: 'One row per paragraph of the card text. Do not repeat the role here.',
     }),
+    plainText('license', {
+      required: false,
+      label: 'License',
+      description:
+        'Short name of the license of the source code, for example "MIT" or "AGPL-3.0". Shown at the bottom of the card. Leave empty for an entry without its own code, such as a community.',
+    }),
     {
       type: 'row',
       fields: [

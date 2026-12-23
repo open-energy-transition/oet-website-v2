@@ -16,6 +16,7 @@ import * as migration_20261130_145526_share_image from './20261130_145526_share_
 import * as migration_20261203_040041_external_outputs from './20261203_040041_external_outputs';
 import * as migration_20261208_141428_remove_share_image from './20261208_141428_remove_share_image';
 import * as migration_20261217_062038_site_header_announcement from './20261217_062038_site_header_announcement';
+import * as migration_20261223_105302_tool_license from './20261223_105302_tool_license';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261217_062038_site_header_announcement.up,
     down: migration_20261217_062038_site_header_announcement.down,
-    name: '20261217_062038_site_header_announcement'
+    name: '20261217_062038_site_header_announcement',
+  },
+  {
+    up: migration_20261223_105302_tool_license.up,
+    down: migration_20261223_105302_tool_license.down,
+    name: '20261223_105302_tool_license'
   },
 ];
