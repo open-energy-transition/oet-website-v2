@@ -181,6 +181,16 @@ const relatedProject = (project: ProjectDoc): RelatedProject => ({
   partnerTag: partnerTag(project.partnerTag, `partner tag of project ${project.slug}`),
 })
 
+const pinnedFirst = (doc: ServiceDoc, projects: ProjectDoc[]): ProjectDoc[] => {
+  const pinned = doc.related?.pinned
+  if (pinned === null || pinned === undefined) return projects
+  const id = typeof pinned === 'number' ? pinned : pinned.id
+  return [
+    ...projects.filter((project) => project.id === id),
+    ...projects.filter((project) => project.id !== id),
+  ]
+}
+
 const serviceCard = (doc: ServiceDoc): ServiceCard => ({
   title: doc.card.title,
   paragraphs: texts(doc.card.paragraphs, `card paragraphs of service ${doc.slug}`),
@@ -230,7 +240,7 @@ const service = (doc: ServiceDoc, projects: ProjectDoc[]): Service => {
       items: valueItems(values.items, what),
     },
     approach: serviceApproach(doc.approach, what),
-    related: projects.map(relatedProject),
+    related: pinnedFirst(doc, projects).map(relatedProject),
     cta: {
       heading: cta.heading,
       text: cta.text,
@@ -273,7 +283,7 @@ export const loadServices = async (locale: Locale): Promise<Service[]> => {
         doc,
         await findAll('projects', locale, {
           depth: 2,
-          sort: 'createdAt',
+          sort: '-startDate',
           where: { 'where[services][contains]': String(doc.id) },
         }),
       ),

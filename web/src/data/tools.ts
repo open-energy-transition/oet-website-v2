@@ -20,6 +20,7 @@ export interface Tool {
   name: string
   description: string[]
   categories: string[]
+  license: string | null
   sourceHref: string
   websiteHref: string
   githubHref: string
@@ -116,6 +117,7 @@ export const loadToolsPage = async (locale: Locale): Promise<ToolsPage> => {
       categories: tool.categories.map(
         (item) => resolved(item, `category of tool ${tool.name}`).slug,
       ),
+      license: tool.license === undefined ? null : tool.license,
       sourceHref: tool.sourceHref,
       websiteHref: tool.websiteHref,
       githubHref: tool.githubHref,

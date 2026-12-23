@@ -4,6 +4,11 @@ export type PartnerTag =
   | { kind: 'logo'; name: string; logo: ImageMetadata; width: number; height: number }
   | { kind: 'name'; name: string }
 
+export interface ProjectStatus {
+  label: string
+  tone: 'brand' | 'neutral'
+}
+
 export type TitleLines = 2 | 3
 
 export type FrameTone =

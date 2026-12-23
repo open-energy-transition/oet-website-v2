@@ -676,6 +676,10 @@ export interface Tool {
       }[]
     | null;
   /**
+   * Short name of the license of the source code, for example "MIT" or "AGPL-3.0". Shown at the bottom of the card. Leave empty for an entry without its own code, such as a community.
+   */
+  license?: string | null;
+  /**
    * Target of the "Source Code" text link on the card.
    */
   sourceHref: string;
@@ -1018,6 +1022,12 @@ export interface Service {
           id?: string | null;
         }[]
       | null;
+  };
+  related?: {
+    /**
+     * Optional. Comes first in the carousel, before the newest project. Only projects that name this service can be chosen.
+     */
+    pinned?: (number | null) | Project;
   };
   cta: {
     /**
@@ -3241,6 +3251,11 @@ export interface ServicesSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  related?:
+    | T
+    | {
+        pinned?: T;
+      };
   cta?:
     | T
     | {
@@ -3323,6 +3338,7 @@ export interface ToolsSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  license?: T;
   sourceHref?: T;
   websiteHref?: T;
   githubHref?: T;

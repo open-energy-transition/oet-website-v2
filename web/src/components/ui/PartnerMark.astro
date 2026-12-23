@@ -17,6 +17,7 @@ const { mark, class: className } = Astro.props
       alt={mark.name}
       width={mark.width}
       height={mark.height}
+      fit="contain"
       densities={[1, 2, 3]}
       loading="lazy"
       class:list={['h-auto max-w-full mix-blend-multiply', className]}

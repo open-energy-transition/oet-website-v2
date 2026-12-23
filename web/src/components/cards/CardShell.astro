@@ -10,7 +10,7 @@ type TabTone =
   | 'brand-tint'
   | 'brand-950-tint'
   | 'neutral-800-tint'
-type Body = 'fixed' | 'auto' | 'compact' | 'bare'
+type Body = 'fixed' | 'labelled' | 'auto' | 'compact' | 'bare'
 type Media =
   | { kind: 'framed'; tone: FrameTone; mobile: MobileFrame; badge: boolean }
   | { kind: 'bleed' }
@@ -46,6 +46,7 @@ const tabTones: Record<TabTone, string> = {
 
 const bodies: Record<Body, string> = {
   fixed: 'h-[176px] gap-2 p-5',
+  labelled: 'h-[208px] gap-2 p-5',
   auto: 'gap-2 p-5',
   compact: 'flex-1 gap-4 p-4',
   bare: '',
