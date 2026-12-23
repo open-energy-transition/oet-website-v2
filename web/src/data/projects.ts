@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro'
-import type { FrameTone, PartnerTag } from '../components/cards/types'
+import type { FrameTone, PartnerTag, ProjectStatus } from '../components/cards/types'
 import type { Locale } from '../i18n/config'
 import { t } from '../i18n/ui'
 import {
@@ -69,6 +69,7 @@ export interface Project {
   title: string
   excerpt: string
   period: string
+  status: ProjectStatus | null
   thumbnail: ImageMetadata
   hero: ImageMetadata
   alt: string
@@ -84,6 +85,11 @@ type ProjectDoc = Doc<'projects'>
 type StoriesPage = GlobalDoc<'success-stories-page'>
 
 const listingId = 'success-stories'
+
+const statusTones: Record<ProjectDoc['projectStatus'], ProjectStatus['tone']> = {
+  completed: 'neutral',
+  'in-progress': 'brand',
+}
 
 export const partnerTag = (source: ProjectDoc['partnerTag'], what: string): PartnerTag | null => {
   if (source === null || source === undefined) return null
@@ -140,6 +146,12 @@ const project = (
     title: draftText(doc.title, `${what} title`),
     excerpt: draftText(doc.excerpt, `${what} excerpt`),
     period: projectPeriod(doc),
+    status: draftRequired(
+      doc.projectStatus,
+      `${what} status`,
+      (status): ProjectStatus => ({ label: statuses[status], tone: statusTones[status] }),
+      null,
+    ),
     thumbnail: image(doc.thumbnail, `${what} thumbnail`),
     hero: image(doc.hero, `${what} hero`),
     alt: altOf(doc.thumbnail, `${what} thumbnail`),
@@ -264,9 +276,14 @@ export const loadSuccessStories = async (locale: Locale) => {
       description: page.listing.description,
       tabs: [
         {
+          label: t(locale, 'tabs.showAll'),
+          href: `?status=all#${listingId}`,
+          active: true,
+        },
+        {
           label: page.listing.tabs.completed,
           href: `?status=completed#${listingId}`,
-          active: true,
+          active: false,
         },
         {
           label: page.listing.tabs.inProgress,

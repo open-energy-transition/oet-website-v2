@@ -22,9 +22,7 @@ const [{ meta, hero, listing, testimonials }, filters] = await Promise.all([
 ])
 const hrefFor = (page: number) => `${routes.successStories}?page=${page}#${listing.id}`
 const items = sortByNewest(listing.items, (project) => project.date)
-const initialStatus = 'completed'
-const shown = items.filter((project) => project.facets.status === initialStatus)
-const totalPages = (size: number) => Math.max(1, Math.ceil(shown.length / size))
+const totalPages = (size: number) => Math.max(1, Math.ceil(items.length / size))
 const container = 'max-w-page px-gutter lg:px-gutter-lg mx-auto w-full'
 ---
 
@@ -92,47 +90,44 @@ const container = 'max-w-page px-gutter lg:px-gutter-lg mx-auto w-full'
           aria-live="polite"
           class="grid scroll-mt-32 gap-5 border-t border-neutral-100 py-5 lg:grid-cols-3 lg:gap-y-10 lg:border-l lg:pl-5"
         >
-          {items.map((project) => {
-            const index = shown.indexOf(project)
-            return (
-              <li
-                class:list={index === -1 ? [] : firstPageClass(index, listing.pageSize)}
-                hidden={index === -1}
-                data-listing-item
-                data-facet-status={project.facets.status}
-                data-facet-region={project.facets.region}
-                data-facet-service={project.facets.service}
-                data-facet-product={project.facets.product}
-                data-facet-tag={project.facets.tag}
-                data-title={project.title}
-                data-date={project.date}
-              >
-                <ProjectCard
-                  title={project.title}
-                  titleLines={2}
-                  excerpt={project.excerpt}
-                  period={project.period}
-                  href={routes.successStory(project.slug)}
-                  linkLabel={t(locale, 'card.viewProject')}
-                  image={project.thumbnail}
-                  alt={project.alt}
-                  sizes="(min-width: 1440px) 367px, (min-width: 1024px) calc((100vw - 340px) / 3), calc(100vw - 80px)"
-                  frame={project.frame}
-                  mobileFrame="fixed"
-                  height="fixed"
-                  partnerTag={project.partnerTag}
-                  partnerLink={project.partnerLink}
-                  footer="when-partner"
-                  class="h-full"
-                />
-              </li>
-            )
-          })}
+          {items.map((project, index) => (
+            <li
+              class:list={firstPageClass(index, listing.pageSize)}
+              data-listing-item
+              data-facet-status={project.facets.status}
+              data-facet-region={project.facets.region}
+              data-facet-service={project.facets.service}
+              data-facet-product={project.facets.product}
+              data-facet-tag={project.facets.tag}
+              data-title={project.title}
+              data-date={project.date}
+            >
+              <ProjectCard
+                title={project.title}
+                titleLines={2}
+                excerpt={project.excerpt}
+                period={project.period}
+                status={project.status}
+                href={routes.successStory(project.slug)}
+                linkLabel={t(locale, 'card.viewProject')}
+                image={project.thumbnail}
+                alt={project.alt}
+                sizes="(min-width: 1440px) 367px, (min-width: 1024px) calc((100vw - 340px) / 3), calc(100vw - 80px)"
+                frame={project.frame}
+                mobileFrame="fixed"
+                height="fixed"
+                partnerTag={project.partnerTag}
+                partnerLink={project.partnerLink}
+                footer="when-partner"
+                class="h-full"
+              />
+            </li>
+          ))}
         </ul>
         <p
           data-listing-empty
           class="text-body-md border-neutral-100 py-10 pl-5 font-medium text-neutral-800 lg:border-l"
-          hidden={shown.length > 0}
+          hidden={items.length > 0}
         >
           {t(locale, 'projects.empty')}
         </p>
